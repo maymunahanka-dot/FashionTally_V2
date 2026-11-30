@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Mail, Phone, Package, Pencil } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Package, Pencil, Trash2 } from "lucide-react";
 import {
   ClientOverview,
   ClientMeasurements,
@@ -21,6 +21,8 @@ const ClientDetailsPanel = ({
   client,
   onClose,
   onEditClient,
+  onDeleteClient,
+  deleting = false,
   onOpenAddDesign,
   onDesignClick,
   onCreateInvoice,
@@ -94,6 +96,17 @@ const ClientDetailsPanel = ({
           <Pencil size={16} />
           {tx("auto.edit_5301")}
         </button>
+        {onDeleteClient && (
+          <button
+            className="client_details_edit_btn client_details_delete_btn"
+            onClick={() => onDeleteClient(client)}
+            disabled={deleting}
+            title={tx("auto.deleteClient_c1d0")}
+          >
+            <Trash2 size={16} />
+            {tx("auto.delete_c1d5")}
+          </button>
+        )}
       </div>
 
       {/* Client Info Card */}

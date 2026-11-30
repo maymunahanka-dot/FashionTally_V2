@@ -3,6 +3,8 @@ import { Search, Filter, Plus, Eye, Download, Pencil, Trash2, FileText } from "l
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import { getEffectiveUserEmail } from "../../../../utils/teamUtils";
 import html2canvas from "html2canvas";
+import { captureScale, savePdf } from "../../../../utils/pdfExport";
+import PdfReadyBar from "../../../../components/PdfReadyBar/PdfReadyBar";
 import jsPDF from "jspdf";
 import { createRoot } from "react-dom/client";
 import Button from "../../../../components/button/Button";
@@ -50,6 +52,7 @@ const Invoice = () => {
   const [loading, setLoading] = useState(true);
   const [isEditMode, setIsEditMode] = useState(false);
   const [downloadingPDF, setDownloadingPDF] = useState(null); // Track which invoice is downloading
+  const [readyPdf, setReadyPdf] = useState(null); // iPhone: PDF waiting for a tap to share/save
 
   const { user } = useContext(NewAuthContext);
 
@@ -748,14 +751,15 @@ const Invoice = () => {
         }
 
         const canvas = await html2canvas(invoiceElement, {
-          scale: window.devicePixelRatio * 2,
+          scale: captureScale(invoiceElement), // safe for iPhone
           backgroundColor: "#ffffff",
           useCORS: true,
           logging: false,
           allowTaint: true,
         });
 
-        const imgData = canvas.toDataURL("image/png");
+        // JPEG keeps the PDF small (PNG made ~28 MB files); the background is white
+        const imgData = canvas.toDataURL("image/jpeg", 0.92);
 
         // Create PDF
         const pdf = new jsPDF({
@@ -769,8 +773,13 @@ const Invoice = () => {
         const pdfHeight =
           (imgProperties.height * pdfWidth) / imgProperties.width;
 
-        pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
-        pdf.save(`invoice-${invoice.invoiceNumber}.pdf`);
+        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        // Downloads on computers and Android; Share sheet (or a button to tap) on iPhone
+        const ready = await savePdf(pdf, `invoice-${invoice.invoiceNumber}.pdf`);
+        if (ready) {
+          if (readyPdf?.url) URL.revokeObjectURL(readyPdf.url);
+          setReadyPdf(ready);
+        }
       } finally {
         if (root) root.unmount();
         document.body.removeChild(tempContainer);
@@ -804,6 +813,14 @@ const Invoice = () => {
 
   return (
     <div className="inv_invoice_management">
+      <PdfReadyBar
+        pdf={readyPdf}
+        floating
+        onClose={() => {
+          if (readyPdf?.url) URL.revokeObjectURL(readyPdf.url);
+          setReadyPdf(null);
+        }}
+      />
       {/* Create Invoice Panel */}
       <SlideInMenu
         isShow={showCreateInvoice}

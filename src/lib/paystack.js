@@ -1,3 +1,4 @@
+import { trackInitiateCheckout } from "../utils/metaPixel";
 /**
  * paystack.js
  *
@@ -53,6 +54,9 @@ export async function initiatePaystackPayment(paymentData) {
     // Same format as Flutterwave so the backend can map the account + plan
     const reference = `subscription-${userKey}-${plan}-${Date.now()}`;
     const callbackUrl = `${window.location.origin}${paymentData.callbackPath || "/subscription/callback"}`;
+
+    // Meta Pixel: the checkout is opening (not a purchase; that is sent after the payment is verified)
+    trackInitiateCheckout({ plan, amount: planPrice, billingCycle });
 
     return new Promise((resolve) => {
       const handler = window.PaystackPop.setup({

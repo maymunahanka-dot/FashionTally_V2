@@ -1281,7 +1281,15 @@
     "vendor_d961": "Fournisseur",
     "completed_231e": "terminé",
     "amountBreakdown_5a1f": "Détail du montant",
-    "downloadReceipt_dae6": "Télécharger le reçu"
+    "downloadReceipt_dae6": "Télécharger le reçu",
+    "deleteClient_c1d0": "Supprimer le client",
+    "deleteClientConfirm_c1d3": "Supprimer {{name}} ? Le client sera retiré de votre liste. Ses commandes, factures et créations sont conservées. Cette action est irréversible.",
+    "clientDeleted_c1d2": "Client supprimé",
+    "failedToDeleteClient_c1d4": "Impossible de supprimer le client. Veuillez réessayer.",
+    "delete_c1d5": "Supprimer",
+    "pdfReady_iv01": "Votre PDF est prêt",
+    "saveOrSharePdf_iv02": "Enregistrer / partager le PDF",
+    "openPdf_iv03": "Ouvrir le PDF"
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Voulez-vous vraiment supprimer l'avis de « {{v0}} » ? Cette action est irréversible.",

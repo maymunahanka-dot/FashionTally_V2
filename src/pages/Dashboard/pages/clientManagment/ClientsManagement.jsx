@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from "react";
+import toast from "react-hot-toast";
 import { Search, Filter, Plus, Phone, Mail, ChevronRight, ArrowUpDown } from "lucide-react";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import SlideInMenu from "../../../../components/SlideInMenu";
@@ -159,6 +160,31 @@ const ClientsManagement = () => {
   const handleCloseClientDetails = () => {
     setShowClientDetails(false);
     setSelectedClient(null);
+  };
+
+  // Delete a client after a confirmation (their orders, invoices and designs are kept)
+  const [deletingClient, setDeletingClient] = useState(false);
+  const handleDeleteClient = async (client) => {
+    if (!client?.id || deletingClient) return;
+    if (!window.confirm(tx("auto.deleteClientConfirm_c1d3", { name: client.name || client.email || "" }))) return;
+    try {
+      setDeletingClient(true);
+      const token = localStorage.getItem("authToken");
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/client/delete/${encodeURIComponent(client.id)}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error(data.error || tx("auto.failedToDeleteClient_c1d4"));
+      setClients((prev) => prev.filter((c) => c.id !== client.id));
+      handleCloseClientDetails();
+      toast.success(tx("auto.clientDeleted_c1d2"));
+    } catch (error) {
+      console.error("Error deleting client:", error);
+      toast.error(error.message || tx("auto.failedToDeleteClient_c1d4"));
+    } finally {
+      setDeletingClient(false);
+    }
   };
 
   const handleEditClient = (client) => {
@@ -463,6 +489,8 @@ const ClientsManagement = () => {
           client={selectedClient}
           onClose={handleCloseClientDetails}
           onEditClient={handleEditClient}
+          onDeleteClient={handleDeleteClient}
+          deleting={deletingClient}
           onOpenAddDesign={handleOpenAddDesign}
           onDesignClick={handleDesignClick}
           onCreateInvoice={handleCreateInvoice}

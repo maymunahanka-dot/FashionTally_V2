@@ -1,3 +1,4 @@
+import { trackInitiateCheckout } from "../utils/metaPixel";
 
 import { t as tx } from "../i18n";
 /**
@@ -52,6 +53,9 @@ export async function initiateFlutterwavePayment(paymentData) {
     // Format: subscription-{userKey}-{PLAN}-{timestamp} so webhook/verify can map the account + plan
     const txRef = `subscription-${userKey}-${plan}-${Date.now()}`;
     const callbackUrl = `${window.location.origin}${paymentData.callbackPath || "/subscription/callback"}`;
+
+    // Meta Pixel: the checkout is opening (not a purchase; that is sent after the payment is verified)
+    trackInitiateCheckout({ plan, amount: planPrice, billingCycle });
 
     return new Promise((resolve) => {
       window.FlutterwaveCheckout({

@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { trackPaidSubscription } from "../../utils/metaPixel";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle, XCircle, Loader, Clock } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -148,8 +149,18 @@ const SubscriptionCallback = () => {
         console.log("Callback verify response:", res.status, data);
 
         const showSuccess = async (alreadyProcessed) => {
+          // Read before clearPendingPayment() removes it
+          const pendingCycle = localStorage.getItem("pending_cycle");
           clearPendingPayment();
-          if (refreshUserData) await refreshUserData();
+          const refreshed = refreshUserData ? await refreshUserData() : null;
+          // Meta Pixel: a real, verified payment → Purchase + Subscribe (once per payment).
+          // The amount and plan come from the account the backend just updated.
+          trackPaidSubscription({
+            paymentId: paystackRef || transactionId || txRef,
+            plan: refreshed?.planType || planType,
+            amount: refreshed?.payment_amount,
+            billingCycle: refreshed?.billingCycle || pendingCycle,
+          });
           setStatus("success");
           setMessage(
             alreadyProcessed

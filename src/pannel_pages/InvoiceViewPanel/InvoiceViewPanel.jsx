@@ -1,5 +1,5 @@
 import { X, Download } from "lucide-react";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useRef } from "react";
 import NewAuthContext from "../../contexts/NewAuthContext";
 import { getEffectiveUserEmail } from "../../utils/teamUtils";
 import html2canvas from "html2canvas";
@@ -7,6 +7,9 @@ import jsPDF from "jspdf";
 import { createRoot } from "react-dom/client";
 import { MoneyAmount } from "../../components/MoneyAmount/MoneyAmount";
 import "./InvoiceViewPanel.css";
+
+import { captureScale, savePdf } from "../../utils/pdfExport";
+import PdfReadyBar from "../../components/PdfReadyBar/PdfReadyBar";
 
 import { useTranslation } from "react-i18next";
 import { t as tx } from "../../i18n";
@@ -28,10 +31,15 @@ const balanceOf = (inv) => Math.max(0, (Number(inv?.amount ?? inv?.total) || 0) 
 
 const InvoiceViewPanel = ({ onClose, invoice }) => {
   const { t: tx } = useTranslation();
-  const { user } = useContext(NewAuthContext);
+  const authValue = useContext(NewAuthContext);
+  const { user } = authValue;
   const [brandData, setBrandData] = useState(null);
   const [, setLoading] = useState(true);
   const [exportingPDF, setExportingPDF] = useState(false); // Add PDF export loading state
+  // iPhone: a finished PDF waiting for a tap to share/save it (Safari only allows that straight after a tap)
+  const [readyPdf, setReadyPdf] = useState(null); // { file, url, name }
+  const readyUrl = useRef(null);
+  useEffect(() => () => readyUrl.current && URL.revokeObjectURL(readyUrl.current), []);
 
   // Load brand data when component mounts
   useEffect(() => {
@@ -669,8 +677,12 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
         const root = createRoot(tempContainer);
 
         // Render component
+        // The PDF is drawn in its own React root, which doesn't see the app's sign-in;
+        // the money amounts need it (display currency), so it is passed in again
         root.render(
-          <InvoicePDFComponent data={invoiceData} company={companyData} />
+          <NewAuthContext.Provider value={authValue}>
+            <InvoicePDFComponent data={invoiceData} company={companyData} />
+          </NewAuthContext.Provider>
         );
 
         // Wait for component to render and all images to load
@@ -726,14 +738,15 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
         // Capture the rendered element
         const invoiceElement = tempContainer.firstChild;
         const canvas = await html2canvas(invoiceElement, {
-          scale: window.devicePixelRatio * 2,
+          scale: captureScale(invoiceElement),
           backgroundColor: "#ffffff",
           useCORS: true,
           logging: false,
           allowTaint: true,
         });
 
-        const dataCanvas = canvas.toDataURL("image/png");
+        // JPEG keeps the PDF small (PNG made ~28 MB files); the background is white
+        const dataCanvas = canvas.toDataURL("image/jpeg", 0.92);
 
         // Create PDF
         const pdf = new jsPDF({
@@ -747,8 +760,14 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
         const pdfHeight =
           (imgProperties.height * pdfWidth) / imgProperties.width;
 
-        pdf.addImage(dataCanvas, "PNG", 0, 0, pdfWidth, pdfHeight);
-        pdf.save(`invoice-${invoiceData.id}.pdf`);
+        pdf.addImage(dataCanvas, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        // Downloads on computers and Android; Share sheet (or a button to tap) on iPhone
+        const ready = await savePdf(pdf, `invoice-${invoiceData.id}.pdf`);
+        if (ready) {
+          if (readyUrl.current) URL.revokeObjectURL(readyUrl.current);
+          readyUrl.current = ready.url;
+          setReadyPdf(ready);
+        }
 
         // Cleanup
         root.unmount();
@@ -780,6 +799,8 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
           {tl(exportingPDF ? tx("auto.loading_b04b") : tx("auto.exportPdf_3dd7"))}
         </button>
       </div>
+
+      <PdfReadyBar pdf={readyPdf} onClose={() => setReadyPdf(null)} />
 
       {/* Invoice Content */}
       <div className="inv_l_invoice_content">

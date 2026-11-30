@@ -325,3 +325,17 @@
     font-size: 0.9rem;
   }
 }
+
+/* Edit and Delete sit together on the right */
+.client_details_header > .client_details_edit_btn { margin-left: auto; }
+.client_details_header > .client_details_delete_btn {
+  margin-left: 0.5rem;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+.client_details_header > .client_details_delete_btn:hover:not(:disabled) {
+  background-color: #fef2f2;
+  border-color: #dc2626;
+  color: #b91c1c;
+}
+.client_details_header > .client_details_delete_btn:disabled { opacity: 0.6; cursor: not-allowed; }

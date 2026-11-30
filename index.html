@@ -16,6 +16,9 @@
     t.src=v;s=b.getElementsByTagName(e)[0];
     s.parentNode.insertBefore(t,s)}(window, document,'script',
     'https://connect.facebook.net/en_US/fbevents.js');
+    // No automatic events: Meta must not guess "Subscribe"/"Purchase" from button clicks
+    // (e.g. "More Settings"). Purchase and Subscribe are sent by the app after a payment is verified.
+    fbq('set', 'autoConfig', false, '28665520126460459');
     fbq('init', '28665520126460459');
     fbq('track', 'PageView');
     </script>

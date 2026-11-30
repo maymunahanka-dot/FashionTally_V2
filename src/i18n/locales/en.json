@@ -1281,7 +1281,15 @@
     "vendor_d961": "Vendor",
     "completed_231e": "completed",
     "amountBreakdown_5a1f": "Amount Breakdown",
-    "downloadReceipt_dae6": "Download Receipt"
+    "downloadReceipt_dae6": "Download Receipt",
+    "deleteClient_c1d0": "Delete client",
+    "deleteClientConfirm_c1d3": "Delete {{name}}? This removes the client from your list. Their orders, invoices and designs stay. This cannot be undone.",
+    "clientDeleted_c1d2": "Client deleted",
+    "failedToDeleteClient_c1d4": "Could not delete the client. Please try again.",
+    "delete_c1d5": "Delete",
+    "pdfReady_iv01": "Your PDF is ready",
+    "saveOrSharePdf_iv02": "Save / share PDF",
+    "openPdf_iv03": "Open PDF"
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Are you sure you want to delete the feedback from \"{{v0}}\"? This action cannot be undone.",
