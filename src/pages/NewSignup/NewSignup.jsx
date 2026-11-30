@@ -37,6 +37,7 @@ const NewSignup = () => {
     businessName: "",
     category: "",
     country: "",
+    state: "",
     logo: "",
     logoFile: null,
 

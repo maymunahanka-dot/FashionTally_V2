@@ -158,9 +158,9 @@ export const NewAuthProvider = ({ children }) => {
   // ── Sign up with email/password ──────────────────────────────
   const signUpWithEmail = async (formData) => {
     try {
-      const { name, email, phone, password, businessName, category, country, logoFile, emailVerificationToken } = formData;
+      const { name, email, phone, password, businessName, category, country, state, logoFile, emailVerificationToken } = formData;
 
-      if (!name || !email?.trim() || !phone?.trim() || !country || !password) {
+      if (!name || !email?.trim() || !phone?.trim() || !country || !state?.trim() || !password) {
         throw new Error("Please fill in all required fields");
       }
 
@@ -173,6 +173,7 @@ export const NewAuthProvider = ({ children }) => {
       body.append("phone", phone.trim());
       body.append("password", password);
       body.append("country", country.trim());
+      body.append("state", state.trim());
       body.append("businessName", (businessName || "").trim());
       body.append("category", (category || "").trim());
       if (logoFile) body.append("logo", logoFile);

@@ -1294,7 +1294,10 @@
     "secondAccount_bk02": "Deuxième compte",
     "removeAccount_bk03": "Supprimer",
     "updateAppleCalendar_cal1": "Ajouter au calendrier Apple",
-    "wouldYouLikeToAddApple_cal2": "Voulez-vous ajouter ce rendez-vous à votre calendrier Apple ? Un fichier calendrier va être téléchargé. Touchez-le (sur iPhone : dans Téléchargements) pour ajouter le rendez-vous."
+    "wouldYouLikeToAddApple_cal2": "Voulez-vous ajouter ce rendez-vous à votre calendrier Apple ? Un fichier calendrier va être téléchargé. Touchez-le (sur iPhone : dans Téléchargements) pour ajouter le rendez-vous.",
+    "stateRegion_su01": "État / Région",
+    "stateIsRequired_su02": "L’état / la région est obligatoire",
+    "egLagos_su03": "ex. Lagos"
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Voulez-vous vraiment supprimer l'avis de « {{v0}} » ? Cette action est irréversible.",

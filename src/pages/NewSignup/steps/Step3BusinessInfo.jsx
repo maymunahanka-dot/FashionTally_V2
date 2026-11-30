@@ -176,6 +176,10 @@ const Step3BusinessInfo = ({
       newErrors.country = tx("auto.countryIsRequired_66a0");
     }
 
+    if (!String(formData.state || "").trim()) {
+      newErrors.state = tx("auto.stateIsRequired_su02");
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -278,7 +282,8 @@ const Step3BusinessInfo = ({
   const isFormValid = !!(
     formData.businessName &&
     formData.category &&
-    formData.country
+    formData.country &&
+    String(formData.state || "").trim()
   );  return (
     <>
       <div className="n_s_u_s-s-header">
@@ -387,6 +392,18 @@ const Step3BusinessInfo = ({
           onChange={(value) => onInputChange("country", value)}
           placeholder={tx("auto.searchAndSelectYourCountry_a38d")}
           error={errors.country}
+        />
+
+        {/* State (required) */}
+        <Input
+          label={tx("auto.stateRegion_su01")}
+          type="text"
+          placeholder={tx("auto.egLagos_su03")}
+          value={formData.state || ""}
+          onChange={(e) => onInputChange("state", e.target.value)}
+          error={errors.state}
+          required
+          variant="rounded"
         />
 
         {/* Logo Upload - Drag and Drop */}
