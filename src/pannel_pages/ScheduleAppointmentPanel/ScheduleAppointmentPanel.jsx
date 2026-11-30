@@ -5,6 +5,7 @@ import Button from "../../components/button/Button";
 import Input from "../../components/Input/Input";
 import { useTheme } from "../../contexts/ThemeContext";
 import "./ScheduleAppointmentPanel.css";
+import { addToCalendar, isAppleDevice } from "../../utils/calendarLinks";
 
 import { useTranslation } from "react-i18next";
 import { t as tx } from "../../i18n";
@@ -184,6 +185,8 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
     }
   };
 
+  const appleCalendar = isAppleDevice();
+
   const handleUpdateGoogleCalendar = () => {
     if (savedAppointmentData) {
       // Convert time to 24-hour format for Google Calendar
@@ -218,29 +221,23 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
       );
       const endDate = new Date(startDate.getTime() + durationMinutes * 60000);
 
-      // Format dates for Google Calendar (YYYYMMDDTHHMMSSZ)
-      const formatDateForGoogle = (date) => {
-        return date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-      };
-
-      const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-        `${
-          savedAppointmentData.appointmentTitle || savedAppointmentData.purpose
-        } - ${savedAppointmentData.clientName}`
-      )}&dates=${formatDateForGoogle(startDate)}/${formatDateForGoogle(
-        endDate
-      )}&details=${encodeURIComponent(
-        `Client: ${savedAppointmentData.clientName}\nPurpose: ${
-          savedAppointmentData.purpose
-        }\nDuration: ${savedAppointmentData.duration}\nPhone: ${
-          savedAppointmentData.phone || "Not provided"
-        }\nEmail: ${savedAppointmentData.email || "Not provided"}\nNotes: ${
-          savedAppointmentData.notes || "No additional notes"
-        }`
-      )}&location=${encodeURIComponent(savedAppointmentData.location)}`;
-
-      // Open Google Calendar in new tab
-      window.open(googleCalendarUrl, "_blank");
+      // iPhone, iPad and Mac → Apple Calendar (.ics); Windows, Android → Google Calendar
+      addToCalendar({
+        title: `${savedAppointmentData.appointmentTitle || savedAppointmentData.purpose} - ${savedAppointmentData.clientName}`,
+        start: startDate,
+        end: endDate,
+        details: `Client: ${savedAppointmentData.clientName}
+Purpose: ${savedAppointmentData.purpose}
+Duration: ${
+          savedAppointmentData.duration
+        }
+Phone: ${savedAppointmentData.phone || "Not provided"}
+Email: ${
+          savedAppointmentData.email || "Not provided"
+        }
+Notes: ${savedAppointmentData.notes || "No additional notes"}`,
+        location: savedAppointmentData.location,
+      });
     }
 
     setShowCalendarDialog(false);
@@ -457,7 +454,7 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
             <div className="schedule_calendar_dialog_header">
               <div className="schedule_calendar_dialog_title">
                 <Calendar size={20} />
-                <h3>{tx("auto.updateGoogleCalendar_b3e3")}</h3>
+                <h3>{appleCalendar ? tx("auto.updateAppleCalendar_cal1") : tx("auto.updateGoogleCalendar_b3e3")}</h3>
               </div>
               <button
                 className="schedule_calendar_close_btn"
@@ -468,7 +465,7 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
             </div>
             <div className="schedule_calendar_dialog_content">
               <p>
-                {tx("auto.wouldYouLikeToAdd_7485")}
+                {appleCalendar ? tx("auto.wouldYouLikeToAddApple_cal2") : tx("auto.wouldYouLikeToAdd_7485")}
               </p>
             </div>
             <div className="schedule_calendar_dialog_actions">
