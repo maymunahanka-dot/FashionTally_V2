@@ -1294,7 +1294,7 @@
     "secondAccount_bk02": "Deuxième compte",
     "removeAccount_bk03": "Supprimer",
     "updateAppleCalendar_cal1": "Ajouter au calendrier Apple",
-    "wouldYouLikeToAddApple_cal2": "Voulez-vous ajouter ce rendez-vous à votre calendrier Apple ? Votre calendrier s’ouvrira avec les détails du rendez-vous déjà remplis."
+    "wouldYouLikeToAddApple_cal2": "Voulez-vous ajouter ce rendez-vous à votre calendrier Apple ? Un fichier calendrier va être téléchargé. Touchez-le (sur iPhone : dans Téléchargements) pour ajouter le rendez-vous."
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Voulez-vous vraiment supprimer l'avis de « {{v0}} » ? Cette action est irréversible.",

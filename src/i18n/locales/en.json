@@ -1294,7 +1294,7 @@
     "secondAccount_bk02": "Second account",
     "removeAccount_bk03": "Remove",
     "updateAppleCalendar_cal1": "Add to Apple Calendar",
-    "wouldYouLikeToAddApple_cal2": "Would you like to add this appointment to your Apple Calendar? Your calendar will open with the appointment details filled in."
+    "wouldYouLikeToAddApple_cal2": "Would you like to add this appointment to your Apple Calendar? A calendar file will download. Tap it (on iPhone: in Downloads) to add the appointment."
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Are you sure you want to delete the feedback from \"{{v0}}\"? This action cannot be undone.",

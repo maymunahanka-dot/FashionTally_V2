@@ -720,3 +720,7 @@
     grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
   }
 }
+
+/* Phone and email side by side */
+.app_appointment_contacts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+a.app_appointment_email { text-decoration: none; }

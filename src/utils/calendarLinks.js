@@ -11,9 +11,6 @@ export const isAppleDevice = () => {
   return /iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua) || /^Mac/i.test(platform);
 };
 
-const isIOSDevice = () =>
-  /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 // 20261130T103000Z
 const icsDate = (date) => date.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
@@ -68,20 +65,17 @@ export const addToCalendar = (event) => {
     window.open(googleCalendarUrl(event), "_blank");
     return "google";
   }
+  // iPhone, iPad and Mac: download the .ics file; tapping/opening it shows Apple Calendar's
+  // "Add to Calendar". (iPhone Safari blocks opening data: links, so a download is used there too.)
   const ics = buildIcs(event);
-  if (isIOSDevice()) {
-    // iPhone/iPad: opening the calendar data shows Apple Calendar's "Add to Calendar"
-    window.location.href = `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`;
-  } else {
-    // Mac: download the .ics file; opening it adds the event in Apple Calendar
-    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "fashiontally-appointment.ics";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  }
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "fashiontally-appointment.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  // Kept a while: iPhone Safari asks "Download?" first and needs the file until then
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
   return "apple";
 };

@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import {
   Search, Filter, Plus, Calendar, Clock, MapPin,
-  Mail, Video, Edit3, Trash2,
+  Mail, Phone, Video, Edit3, Trash2,
 } from "lucide-react";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import Button from "../../../../components/button/Button";
@@ -55,6 +55,8 @@ const Appointments = () => {
           id: a.id || a._id,
           title: a.purpose || a.appointmentType || "Appointment",
           client: a.clientName || "Unknown Client",
+          // Saved as "phone"; some older mobile appointments used "clientPhone"
+          phone: a.phone || a.clientPhone || "",
           description: a.notes || "",
           status: mapStatusFromDB(a.status),
           type: a.location === "Video Call" ? "video-call" : "in-person",
@@ -103,10 +105,13 @@ const Appointments = () => {
   }).length;
 
   // Filter appointments based on search and status — newest first
+  // Typing 3+ digits also finds appointments by phone number
+  const searchDigits = searchTerm.replace(/\D/g, "");
   const filteredAppointments = appointments
     .filter((appointment) => {
       const matchesSearch =
         appointment.client.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (searchDigits.length >= 3 && (appointment.phone || "").replace(/\D/g, "").includes(searchDigits)) ||
         appointment.title.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus =
         filterStatus === "all" ||
@@ -430,10 +435,20 @@ const Appointments = () => {
                 <span>{tl(appointment.duration)}</span>
               </div>
 
-              {appointment.email && (
-                <div className="app_appointment_email">
-                  <Mail size={15} />
-                  <span>{tl(appointment.email)}</span>
+              {(appointment.phone || appointment.email) && (
+                <div className="app_appointment_contacts">
+                  {appointment.phone && (
+                    <a className="app_appointment_email" href={`tel:${appointment.phone}`}>
+                      <Phone size={15} />
+                      <span>{appointment.phone}</span>
+                    </a>
+                  )}
+                  {appointment.email && (
+                    <div className="app_appointment_email">
+                      <Mail size={15} />
+                      <span>{tl(appointment.email)}</span>
+                    </div>
+                  )}
                 </div>
               )}
 
