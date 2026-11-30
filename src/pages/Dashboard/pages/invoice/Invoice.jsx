@@ -614,6 +614,30 @@ const Invoice = () => {
               <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>{tl(company.accountName)}</p>
             </div>
           </div>
+          {(company.bankName2 || company.accountNumber2 || company.accountName2) && (
+            <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid #e5e7eb" }}>
+              <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "16px",
+            }}
+          >
+            <div>
+              <p style={{ fontSize: "12px", color: "#666", margin: "0 0 4px 0" }}>{tx("auto.bankName_3126")}</p>
+              <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>{tl(company.bankName2 || "------")}</p>
+            </div>
+            <div>
+              <p style={{ fontSize: "12px", color: "#666", margin: "0 0 4px 0" }}>{tx("auto.accountNumber_0bd6")}</p>
+              <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>{tl(company.accountNumber2 || "------")}</p>
+            </div>
+            <div>
+              <p style={{ fontSize: "12px", color: "#666", margin: "0 0 4px 0" }}>{tx("auto.accountName_db3b")}</p>
+              <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>{tl(company.accountName2 || "------")}</p>
+            </div>
+          </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -655,6 +679,10 @@ const Invoice = () => {
           bankName: data.bankName || "------",
           accountNumber: data.accountNumber || "------",
           accountName: data.accountName || "------",
+          // Optional second account (Brand settings)
+          bankName2: data.bankName2 || "",
+          accountNumber2: data.accountNumber2 || "",
+          accountName2: data.accountName2 || "",
         };
       }
 

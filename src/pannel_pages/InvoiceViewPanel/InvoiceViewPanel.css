@@ -498,3 +498,10 @@
   }
 }
 
+
+/* Second bank account under the first */
+.inv_l_payment_second {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-primary, #e5e7eb);
+}

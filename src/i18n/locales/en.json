@@ -1289,7 +1289,10 @@
     "delete_c1d5": "Delete",
     "pdfReady_iv01": "Your PDF is ready",
     "saveOrSharePdf_iv02": "Save / share PDF",
-    "openPdf_iv03": "Open PDF"
+    "openPdf_iv03": "Open PDF",
+    "addAnotherAccount_bk01": "Add another account",
+    "secondAccount_bk02": "Second account",
+    "removeAccount_bk03": "Remove"
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Are you sure you want to delete the feedback from \"{{v0}}\"? This action cannot be undone.",

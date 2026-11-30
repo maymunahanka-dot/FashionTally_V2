@@ -1289,7 +1289,10 @@
     "delete_c1d5": "Supprimer",
     "pdfReady_iv01": "Votre PDF est prêt",
     "saveOrSharePdf_iv02": "Enregistrer / partager le PDF",
-    "openPdf_iv03": "Ouvrir le PDF"
+    "openPdf_iv03": "Ouvrir le PDF",
+    "addAnotherAccount_bk01": "Ajouter un autre compte",
+    "secondAccount_bk02": "Deuxième compte",
+    "removeAccount_bk03": "Supprimer"
   },
   "tpl": {
     "areYouSureYouWant_ae18": "Voulez-vous vraiment supprimer l'avis de « {{v0}} » ? Cette action est irréversible.",

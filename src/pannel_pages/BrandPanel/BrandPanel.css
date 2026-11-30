@@ -364,3 +364,36 @@
   color: var(--text-tertiary, #6b7280);
   line-height: 1.4;
 }
+
+/* Second bank account */
+.brand_add_account_btn {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px dashed var(--primary-color, #16988d);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary-color, #16988d);
+  font-weight: 600;
+  cursor: pointer;
+}
+.brand_second_account {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-primary, #e5e7eb);
+}
+.brand_second_account_head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.brand_remove_account_btn {
+  border: none;
+  background: none;
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
+}

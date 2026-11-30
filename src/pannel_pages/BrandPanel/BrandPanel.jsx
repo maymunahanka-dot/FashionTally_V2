@@ -35,6 +35,11 @@ const BrandPanel = ({ onClose }) => {
   const [bankName, setBankName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [accountName, setAccountName] = useState("");
+  // Optional second bank account (max 2), shown on invoices under the first
+  const [showSecond, setShowSecond] = useState(false);
+  const [bankName2, setBankName2] = useState("");
+  const [accountNumber2, setAccountNumber2] = useState("");
+  const [accountName2, setAccountName2] = useState("");
   const [brandLogo, setBrandLogo] = useState(null);
   const [logoUrl, setLogoUrl] = useState("");
   const [primaryColor, setPrimaryColor] = useState("#000000");
@@ -72,6 +77,10 @@ const BrandPanel = ({ onClose }) => {
         setBankName(d.bankName || "");
         setAccountNumber(d.accountNumber || "");
         setAccountName(d.accountName || "");
+        setBankName2(d.bankName2 || "");
+        setAccountNumber2(d.accountNumber2 || "");
+        setAccountName2(d.accountName2 || "");
+        setShowSecond(Boolean(d.bankName2 || d.accountNumber2 || d.accountName2));
         setLogoUrl(d.logoUrl || "");
         setPrimaryColor(d.primaryColor || "#000000");
         setSecondaryColor(d.secondaryColor || "#666666");
@@ -164,6 +173,9 @@ const BrandPanel = ({ onClose }) => {
         bankName:          bankName,
         accountNumber:     accountNumber,
         accountName:       accountName,
+        bankName2:         showSecond ? bankName2.trim() : "",
+        accountNumber2:    showSecond ? accountNumber2.trim() : "",
+        accountName2:      showSecond ? accountName2.trim() : "",
         logoUrl:           finalLogoUrl,
         primaryColor:      primaryColor,
         secondaryColor:    secondaryColor,
@@ -535,6 +547,61 @@ const BrandPanel = ({ onClose }) => {
               variant="rounded"
             />
           </div>
+
+          {/* Second account (max 2 accounts) */}
+          {showSecond ? (
+            <div className="brand_second_account">
+              <div className="brand_second_account_head">
+                <span>{tx("auto.secondAccount_bk02")}</span>
+                <button
+                  type="button"
+                  className="brand_remove_account_btn"
+                  onClick={() => {
+                    setShowSecond(false);
+                    setBankName2("");
+                    setAccountNumber2("");
+                    setAccountName2("");
+                  }}
+                >
+                  {tx("auto.removeAccount_bk03")}
+                </button>
+              </div>
+              <div className="brand_form_group">
+                <Input
+                  label={tx("auto.bankName_3126")}
+                  type="text"
+                  placeholder={tx("auto.gtbank_169d")}
+                  value={bankName2}
+                  onChange={(e) => setBankName2(e.target.value)}
+                  variant="rounded"
+                />
+              </div>
+              <div className="brand_form_group">
+                <Input
+                  label={tx("auto.accountNumber_0bd6")}
+                  type="text"
+                  placeholder="0123456789"
+                  value={accountNumber2}
+                  onChange={(e) => setAccountNumber2(e.target.value)}
+                  variant="rounded"
+                />
+              </div>
+              <div className="brand_form_group">
+                <Input
+                  label={tx("auto.accountName_db3b")}
+                  type="text"
+                  placeholder={tx("auto.mSDesign_4759")}
+                  value={accountName2}
+                  onChange={(e) => setAccountName2(e.target.value)}
+                  variant="rounded"
+                />
+              </div>
+            </div>
+          ) : (
+            <button type="button" className="brand_add_account_btn" onClick={() => setShowSecond(true)}>
+              + {tx("auto.addAnotherAccount_bk01")}
+            </button>
+          )}
         </div>
 
         {/* Submit Button */}

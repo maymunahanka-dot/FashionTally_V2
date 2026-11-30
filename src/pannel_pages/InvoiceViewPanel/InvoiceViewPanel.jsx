@@ -71,6 +71,9 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
             bankName: d.bankName || null,
             accountNumber: d.accountNumber || null,
             accountName: d.accountName || null,
+            bankName2: d.bankName2 || null,
+            accountNumber2: d.accountNumber2 || null,
+            accountName2: d.accountName2 || null,
             footerText: d.footerText || null,
             termsAndConditions: d.termsAndConditions || null,
           });
@@ -123,6 +126,15 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
         bankName: brandData.bankName || "------",
         accountNumber: brandData.accountNumber || "------",
         accountName: brandData.accountName || "------",
+        // Optional second account: only shown when one is saved in Brand settings
+        second:
+          brandData.bankName2 || brandData.accountNumber2 || brandData.accountName2
+            ? {
+                bankName: brandData.bankName2 || "------",
+                accountNumber: brandData.accountNumber2 || "------",
+                accountName: brandData.accountName2 || "------",
+              }
+            : null,
       }
     : defaultPaymentDetails;
 
@@ -657,6 +669,63 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
               </p>
             </div>
           </div>
+          {data.paymentDetails.second && (
+            <div style={{ marginTop: "16px", paddingTop: "16px", borderTop: "1px solid #e5e7eb" }}>
+              <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "16px",
+            }}
+          >
+            <div>
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#666",
+                  marginBottom: "4px",
+                  margin: "0 0 4px 0",
+                }}
+              >
+                {tx("auto.bankName_3126")}
+              </p>
+              <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>
+                {tl(data.paymentDetails.second.bankName)}
+              </p>
+            </div>
+            <div>
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#666",
+                  marginBottom: "4px",
+                  margin: "0 0 4px 0",
+                }}
+              >
+                {tx("auto.accountNumber_0bd6")}
+              </p>
+              <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>
+                {tl(data.paymentDetails.second.accountNumber)}
+              </p>
+            </div>
+            <div>
+              <p
+                style={{
+                  fontSize: "12px",
+                  color: "#666",
+                  marginBottom: "4px",
+                  margin: "0 0 4px 0",
+                }}
+              >
+                {tx("auto.accountName_db3b")}
+              </p>
+              <p style={{ fontSize: "14px", fontWeight: 600, margin: 0 }}>
+                {tl(data.paymentDetails.second.accountName)}
+              </p>
+            </div>
+          </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -975,6 +1044,30 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
               </p>
             </div>
           </div>
+          {invoiceData.paymentDetails.second && (
+            <div className="inv_l_payment_second">
+              <div className="inv_l_payment_grid">
+            <div className="inv_l_payment_item">
+              <p className="inv_l_payment_label">{tx("auto.bankName_318d")}</p>
+              <p className="inv_l_payment_value">
+                {tl(invoiceData.paymentDetails.second.bankName)}
+              </p>
+            </div>
+            <div className="inv_l_payment_item">
+              <p className="inv_l_payment_label">{tx("auto.accountNumber_cf9e")}</p>
+              <p className="inv_l_payment_value">
+                {tl(invoiceData.paymentDetails.second.accountNumber)}
+              </p>
+            </div>
+            <div className="inv_l_payment_item">
+              <p className="inv_l_payment_label">{tx("auto.accountName_91ac")}</p>
+              <p className="inv_l_payment_value">
+                {tl(invoiceData.paymentDetails.second.accountName)}
+              </p>
+            </div>
+          </div>
+            </div>
+          )}
         </div>
 
         {/* Footer */}
