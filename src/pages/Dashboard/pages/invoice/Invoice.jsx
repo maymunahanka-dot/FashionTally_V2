@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext } from "react";
-import { Search, Filter, Plus, Eye, Download, Pencil, Trash2, FileText } from "lucide-react";
+import { Search, Filter, Plus, Upload, Eye, Download, Pencil, Trash2, FileText } from "lucide-react";
+import ImportWizard from "../../../../components/BulkImport/ImportWizard";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import { getEffectiveUserEmail } from "../../../../utils/teamUtils";
 import html2canvas from "html2canvas";
@@ -46,6 +47,7 @@ const Invoice = () => {
   const [sortBy, setSortBy] = useSavedSort("ft.sort.invoices");
   const [showSort, setShowSort] = useState(false);
   const [showCreateInvoice, setShowCreateInvoice] = useState(false);
+  const [showImport, setShowImport] = useState(false); // bulk import from CSV / Excel
   const [showViewInvoice, setShowViewInvoice] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [invoices, setInvoices] = useState([]);
@@ -841,6 +843,9 @@ const Invoice = () => {
 
   return (
     <div className="inv_invoice_management">
+      {showImport && (
+        <ImportWizard type="invoices" existing={invoices} onClose={() => setShowImport(false)} onDone={fetchInvoices} />
+      )}
       <PdfReadyBar
         pdf={readyPdf}
         floating
@@ -890,6 +895,11 @@ const Invoice = () => {
             <h1>{tx("auto.invoices_35f8")}</h1>
             <p>{tx("auto.manageYourInvoices_78c0")}</p>
           </div>
+          <div className="biw_page_actions">
+          <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
           <Button
             variant="primary"
             size="large"
@@ -897,6 +907,7 @@ const Invoice = () => {
             onClick={toggleCreateInvoice}
             className="inv_ipolsbbb"
           />
+          </div>
         </div>
         <div className="inv_stats_header">
           <h2 className="inv_stats_period">{tx("auto.december2025_e5c6")}</h2>
@@ -1017,6 +1028,10 @@ const Invoice = () => {
           />
           </div>
 
+          <button type="button" className="biw_open_btn biw_desktop_only" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
           <button
             className="inv_create_invoice_btn"
             onClick={toggleCreateInvoice}

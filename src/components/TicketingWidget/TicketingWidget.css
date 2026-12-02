@@ -519,7 +519,9 @@
     width: calc(100vw - 24px);
     max-height: 75vh;
   }
-  .ticket-fab { right: 16px; bottom: 16px; }
+  .ticket-fab { right: 16px; bottom: 96px; touch-action: none; }
+  /* Moved by dragging: placed by left/top instead of the corner */
+  .ticket-fab.is-placed { right: auto; bottom: auto; }
 }
 
 /* ── Error banner ── */
@@ -608,3 +610,8 @@
   transition: border-color 0.15s, background 0.15s;
 }
 .tw-attachment-pdf:hover { border-color: var(--primary-color); background: var(--hover-bg); }
+
+/* On larger screens the button always stays in its corner */
+@media (min-width: 769px) {
+  .ticket-fab.is-placed { left: auto !important; top: auto !important; }
+}

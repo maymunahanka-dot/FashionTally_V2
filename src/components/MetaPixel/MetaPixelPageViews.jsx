@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { trackViewContent } from "../../utils/metaPixel";
 
 /**
  * Meta Pixel: the app changes pages without reloading, so index.html only counts the
@@ -9,6 +10,11 @@ export default function MetaPixelPageViews() {
   const { pathname } = useLocation();
   // The first page is already counted by index.html
   const lastTracked = useRef(pathname);
+
+  // ViewContent: the plans page (also when it's the first page opened)
+  useEffect(() => {
+    if (pathname === "/subscription" || pathname === "/pricing") trackViewContent();
+  }, [pathname]);
 
   useEffect(() => {
     if (pathname === lastTracked.current) return;

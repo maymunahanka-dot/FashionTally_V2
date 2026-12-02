@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
+import { metaClickIds, trackSignup } from "../utils/metaPixel";
 import { getDeviceId, getStoredReferral } from "../utils/referral";
 import { useGoogleLogin } from "@react-oauth/google";
 import toast, { Toaster } from "react-hot-toast";
@@ -183,9 +184,16 @@ export const NewAuthProvider = ({ children }) => {
       // Language picked on the sign-up page beats the country default
       if (chosenLanguage()) body.append("language", chosenLanguage());
 
+      // Meta ad-click ids, so the backend's sign-up events can be matched to the ad
+      const { fbp, fbc } = metaClickIds();
+      if (fbp) body.append("fbp", fbp);
+      if (fbc) body.append("fbc", fbc);
+
       const signupRes  = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/signup`, { method: "POST", body });
       const signupData = await signupRes.json();
       if (!signupData.success) throw new Error(signupData.error || "Signup failed");
+      // Meta Pixel: CompleteRegistration + StartTrial (same ids as the backend → counted once)
+      trackSignup(signupData.meta);
 
       // Step 2: auto-login to get JWT
       const loginRes  = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/login`, {
@@ -274,6 +282,7 @@ export const NewAuthProvider = ({ children }) => {
             // Refer & Earn: only used if this Google sign-in creates a new account
             referralCode: getStoredReferral() || undefined,
             deviceId: getDeviceId() || undefined,
+            ...metaClickIds(),
           }),
         });
         const data = await res.json();
@@ -281,6 +290,8 @@ export const NewAuthProvider = ({ children }) => {
         if (!data.success) throw new Error(data.error || "Google sign-in failed");
 
         persistSession(data.token, data.user);
+        // Meta Pixel: a brand-new Google account = registration + trial start
+        if (data.isNewUser) trackSignup(data.meta);
 
         const name = data.user?.name || "";
         toast.success(tx("tpl.welcome_a402", { v0: name, v1: data.isNewUser ? tx("auto.yourFreeTrialHasStarted_2f19") : "" }));

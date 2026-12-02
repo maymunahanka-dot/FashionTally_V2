@@ -190,16 +190,14 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
   const handleUpdateGoogleCalendar = () => {
     if (savedAppointmentData) {
       // Convert time to 24-hour format for Google Calendar
+      // "2:30 PM" → "14:30" (the hour used to become a number for PM times and crash here)
       const convertTo24Hour = (time12h) => {
-        const [time, modifier] = time12h.split(" ");
-        let [hours, minutes] = time.split(":");
-        if (hours === "12") {
-          hours = "00";
-        }
-        if (modifier === "PM") {
-          hours = parseInt(hours, 10) + 12;
-        }
-        return `${hours.padStart(2, "0")}:${minutes}`;
+        const m = String(time12h || "").trim().match(/^(\d{1,2}):(\d{2})\s*([AaPp][Mm])?$/);
+        if (!m) return "10:00";
+        let hours = Number(m[1]) % 12;
+        if (/pm/i.test(m[3] || "")) hours += 12;
+        if (!m[3]) hours = Number(m[1]); // already 24-hour
+        return `${String(hours).padStart(2, "0")}:${m[2]}`;
       };
 
       // Convert duration to minutes
@@ -214,7 +212,7 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
 
       const startTime24 = convertTo24Hour(savedAppointmentData.time);
       const startDate = new Date(
-        `${savedAppointmentData.date}T${startTime24}:00`
+        `${String(savedAppointmentData.date || "").slice(0, 10)}T${startTime24}:00`
       );
       const durationMinutes = getDurationInMinutes(
         savedAppointmentData.duration
@@ -222,6 +220,9 @@ const ScheduleAppointmentPanel = ({ onClose, onSubmit, editingAppointment, editM
       const endDate = new Date(startDate.getTime() + durationMinutes * 60000);
 
       // iPhone, iPad and Mac → Apple Calendar (.ics); Windows, Android → Google Calendar
+      if (isNaN(startDate.getTime())) {
+        console.error("Calendar: invalid appointment date/time", savedAppointmentData.date, savedAppointmentData.time);
+      } else try {
       addToCalendar({
         title: `${savedAppointmentData.appointmentTitle || savedAppointmentData.purpose} - ${savedAppointmentData.clientName}`,
         start: startDate,
@@ -238,6 +239,9 @@ Email: ${
 Notes: ${savedAppointmentData.notes || "No additional notes"}`,
         location: savedAppointmentData.location,
       });
+      } catch (error) {
+        console.error("Calendar: could not open", error);
+      }
     }
 
     setShowCalendarDialog(false);

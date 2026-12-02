@@ -1,6 +1,7 @@
 import { useState, useEffect, useContext } from "react";
 import toast from "react-hot-toast";
-import { Search, Filter, Plus, Phone, Mail, ChevronRight, ArrowUpDown } from "lucide-react";
+import { Search, Filter, Plus, Upload, Phone, Mail, ChevronRight, ArrowUpDown } from "lucide-react";
+import ImportWizard from "../../../../components/BulkImport/ImportWizard";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import SlideInMenu from "../../../../components/SlideInMenu";
 import ClientDetailsPanel from "../../../../pannel_pages/ClientDetailsPanel";
@@ -33,6 +34,7 @@ const ClientsManagement = () => {
   const [showClientDetails, setShowClientDetails] = useState(false);
   const [selectedClient, setSelectedClient] = useState(null);
   const [showAddClient, setShowAddClient] = useState(false);
+  const [showImport, setShowImport] = useState(false); // bulk import from CSV / Excel
   const [editingClient, setEditingClient] = useState(null);
   const [showAddDesign, setShowAddDesign] = useState(false);
   const [showDesignDetails, setShowDesignDetails] = useState(false);
@@ -323,6 +325,9 @@ const ClientsManagement = () => {
 
   return (
     <div className="clients-management">
+      {showImport && (
+        <ImportWizard type="clients" existing={clients} clients={clients} onClose={() => setShowImport(false)} onDone={refreshClients} />
+      )}
       {/* Header */}
       <div className="clients-header">
         <h1 className="clients-title">{tx("auto.yourClientInformationHub_4bd0")}</h1>
@@ -441,6 +446,11 @@ const ClientsManagement = () => {
           )}
         </div>
         </div>
+
+        <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
 
         <Button
           variant="primary"

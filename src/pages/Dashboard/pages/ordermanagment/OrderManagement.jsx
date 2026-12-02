@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext } from "react";
-import { Search, Filter, Plus, Package } from "lucide-react";
+import { Search, Filter, Plus, Upload, Package } from "lucide-react";
+import ImportWizard from "../../../../components/BulkImport/ImportWizard";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import Button from "../../../../components/button/Button";
 import SortByButton, { useSavedSort } from "../../../../components/SortByButton/SortByButton";
@@ -26,6 +27,7 @@ const OrderManagement = () => {
   const [sortBy, setSortBy] = useSavedSort("ft.sort.orders");
   const [showSort, setShowSort] = useState(false);
   const [showNewOrder, setShowNewOrder] = useState(false);
+  const [showImport, setShowImport] = useState(false); // bulk import from CSV / Excel
   const [showOrderDetails, setShowOrderDetails] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [editMode, setEditMode] = useState(false);
@@ -188,6 +190,9 @@ const OrderManagement = () => {
 
   return (
     <div className="o_m_order_management">
+      {showImport && (
+        <ImportWizard type="orders" existing={orders} onClose={() => setShowImport(false)} onDone={fetchOrders} />
+      )}
       {/* Header */}
       <div className="o_m_order_header">
         <h1 className="o_m_order_title">{tx("auto.manageYourOrders_e6fc")}</h1>
@@ -200,6 +205,11 @@ const OrderManagement = () => {
             <h1>{tx("auto.orders_cded")}</h1>
             <p>{tx("auto.manageYourOrders_79ae")}</p>
           </div>
+          <div className="biw_page_actions">
+          <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
           <Button
             variant="primary"
             size="large"
@@ -211,6 +221,7 @@ const OrderManagement = () => {
             }}
             className="o_m_ipolsbbb"
           />
+          </div>
         </div>
          <div className="o_m_order_stats">
           <div className="o_m_stat_card">
@@ -335,6 +346,10 @@ const OrderManagement = () => {
           />
           </div>
 
+          <button type="button" className="biw_open_btn biw_desktop_only" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
           <button
             className="o_m_add_order_btn"
             onClick={() => {

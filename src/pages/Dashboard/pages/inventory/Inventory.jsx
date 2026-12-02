@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext } from "react";
 import {
+  Upload,
   Search,
   Filter,
   Plus,
@@ -8,6 +9,7 @@ import {
   AlertTriangle,
   ArrowUpDown,
 } from "lucide-react";
+import ImportWizard from "../../../../components/BulkImport/ImportWizard";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import SlideInMenu from "../../../../components/SlideInMenu/SlideInMenu";
 import AddInventoryPanel from "../../../../pannel_pages/AddInventoryPanel";
@@ -37,6 +39,7 @@ const Inventory = () => {
   const [sortBy, setSortBy] = useSavedSort("ft.sort.inventory");
   const [showSort, setShowSort] = useState(false);
   const [showAddInventory, setShowAddInventory] = useState(false);
+  const [showImport, setShowImport] = useState(false); // bulk import from CSV / Excel
   const [showManageCategories, setShowManageCategories] = useState(false);
   const [showItemDetail, setShowItemDetail] = useState(false);
   const [selectedItemForDetail, setSelectedItemForDetail] = useState(null);
@@ -285,6 +288,9 @@ const Inventory = () => {
 
   return (
     <div className="inventory_management">
+      {showImport && (
+        <ImportWizard type="inventory" existing={inventory} onClose={() => setShowImport(false)} onDone={fetchInventory} />
+      )}
       {/* Header */}
       <div className="inventory_header">
         <h1 className="inventory_title">{tx("auto.manageYourStockAndSupplies_6eee")}</h1>
@@ -297,6 +303,11 @@ const Inventory = () => {
             <h1>{tx("auto.inventory_300d")}</h1>
             <p>{tx("auto.manageYourStockAndSupply_a8eb")}</p>
           </div>
+          <div className="biw_page_actions">
+          <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
           <Button
             variant="primary"
             size="large"
@@ -304,6 +315,7 @@ const Inventory = () => {
             onClick={handleAddInventoryClick}
             className="ipolsbbb"
           />
+          </div>
         </div>
         <div className="dddd">
           <div className="inventory_stat_card">
@@ -536,6 +548,10 @@ const Inventory = () => {
           </div>
           </div>
 
+          <button type="button" className="biw_open_btn biw_desktop_only" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+            <Upload size={18} />
+            <span>Import</span>
+          </button>
           <button
             className="inventory_add_btn"
             onClick={handleAddInventoryClick}

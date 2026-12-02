@@ -153,10 +153,11 @@ const SubscriptionCallback = () => {
           const pendingCycle = localStorage.getItem("pending_cycle");
           clearPendingPayment();
           const refreshed = refreshUserData ? await refreshUserData() : null;
-          // Meta Pixel: a real, verified payment → Purchase + Subscribe (once per payment).
+          // Meta Pixel: a real, verified payment → Subscribe (once per payment).
           // The amount and plan come from the account the backend just updated.
           trackPaidSubscription({
-            paymentId: paystackRef || transactionId || txRef,
+            // gateway reference first: the backend uses the same one as the event id
+            paymentId: paystackRef || txRef || transactionId,
             plan: refreshed?.planType || planType,
             amount: refreshed?.payment_amount,
             billingCycle: refreshed?.billingCycle || pendingCycle,

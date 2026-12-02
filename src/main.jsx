@@ -8,6 +8,10 @@ import "./styles/theme.css";
 import "./i18n";
 import App from "./App.jsx";
 import MetaPixelPageViews from "./components/MetaPixel/MetaPixelPageViews.jsx";
+import { rememberFbclid } from "./utils/metaPixel";
+
+// Keep the ad click id (?fbclid=) for this visit, for sign-up matching
+rememberFbclid();
 import { NewAuthProvider } from "./contexts/NewAuthContext.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
 
