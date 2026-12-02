@@ -205,22 +205,13 @@ const OrderManagement = () => {
             <h1>{tx("auto.orders_cded")}</h1>
             <p>{tx("auto.manageYourOrders_79ae")}</p>
           </div>
-          <div className="biw_page_actions">
-          <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
-            <Upload size={18} />
-            <span>Import</span>
-          </button>
-          <Button
-            variant="primary"
-            size="large"
-            icon={<Plus size={24} />}
-            onClick={() => {
-              setEditMode(false);
-              setEditingOrder(null);
-              setShowNewOrder(true);
-            }}
-            className="o_m_ipolsbbb"
-          />
+          <div className="biw_title_actions is-on-green">
+            <button type="button" className="biw_title_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel" aria-label="Import">
+              <Upload size={18} />
+            </button>
+            <button type="button" className="biw_title_btn is-primary" onClick={() => { setEditMode(false); setEditingOrder(null); setShowNewOrder(true); }} title="New order" aria-label="New order">
+              <Plus size={20} />
+            </button>
           </div>
         </div>
          <div className="o_m_order_stats">

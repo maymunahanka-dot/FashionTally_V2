@@ -724,3 +724,31 @@
 /* Phone and email side by side */
 .app_appointment_contacts { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 a.app_appointment_email { text-decoration: none; }
+
+/* Schedule next to the title — phones only, icon only (replaces the floating +) */
+.app_title_add { display: none; }
+@media (max-width: 768px) {
+  .app_appointments_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .app_appointments_header .app_appointments_title { min-width: 0; }
+  .app_title_add {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #16988d 0%, #0f766e 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(22, 152, 141, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .app_title_add:active { transform: scale(0.94); }
+}

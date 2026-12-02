@@ -204,6 +204,16 @@ const Appointments = () => {
       {/* Header */}
       <div className="app_appointments_header">
         <h1 className="app_appointments_title">{tx("auto.yourAppointmentCalendar_5662")}</h1>
+        {/* Phones: Schedule sits next to the title, icon only */}
+        <button
+          type="button"
+          className="app_title_add"
+          onClick={openSchedulePanel}
+          title={tx("auto.schedule_0a8a")}
+          aria-label={tx("auto.schedule_0a8a")}
+        >
+          <Plus size={20} />
+        </button>
       </div>
 
       {/* Search and Schedule Section */}
@@ -307,15 +317,6 @@ const Appointments = () => {
         >
           <span className="app_schedule_text">{tx("auto.schedule_0a8a")}</span>
         </Button>
-
-        {/* Mobile Floating Button */}
-        <Button
-          variant="primary"
-          size="large"
-          icon={<Plus size={24} />}
-          className="app_schedule_btn_mobile"
-          onClick={openSchedulePanel}
-        />
       </div>
 
       {/* Date and Update Info */}

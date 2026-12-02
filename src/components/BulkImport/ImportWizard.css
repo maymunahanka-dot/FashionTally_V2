@@ -224,3 +224,78 @@
 @media (max-width: 768px) {
   .biw_desktop_only { display: none; }
 }
+
+/* Page toolbars (search + sort, Import, Add): the search keeps a usable width and the
+   buttons move to the next line when there isn't room, instead of covering the search */
+.clients-controls,
+.inventory_controls,
+.o_m_order_controls,
+.inv_invoice_controls {
+  flex-wrap: wrap;
+  row-gap: 0.75rem;
+}
+.clients-controls > .search-sort-row,
+.inventory_controls > .search-sort-row,
+.o_m_order_controls > .search-sort-row,
+.inv_invoice_controls > .search-sort-row {
+  flex: 1 1 340px;
+  min-width: min(340px, 100%);
+}
+
+/* In the green phone headers the Import button needs a light background to be seen */
+.biw_page_actions .biw_open_btn {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: #fff;
+  color: #0f766e;
+}
+
+/* Import + Add buttons next to a page title — phones only, icons only */
+.biw_title_actions { display: none; }
+@media (max-width: 768px) {
+  .clients-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .clients-header .clients-title { min-width: 0; }
+  .biw_title_actions { display: flex; flex-shrink: 0; gap: 0.5rem; }
+  .biw_title_btn {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1.5px solid #16988d;
+    border-radius: 12px;
+    background: rgba(22, 152, 141, 0.1);
+    color: #16988d;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .biw_title_btn.is-primary {
+    border: none;
+    background: linear-gradient(135deg, #16988d 0%, #0f766e 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(22, 152, 141, 0.35);
+  }
+  .biw_title_btn:active { transform: scale(0.94); }
+  /* the floating + is replaced by the one next to the title */
+  .biw_hide_on_phone { display: none !important; }
+}
+
+/* Same icon buttons inside the green phone headers (Inventory etc.) */
+@media (max-width: 768px) {
+  .biw_title_actions.is-on-green { align-self: center; }
+  .is-on-green .biw_title_btn {
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+  }
+  .is-on-green .biw_title_btn.is-primary {
+    border: none;
+    background: #fff;
+    color: #0f766e;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+  }
+}

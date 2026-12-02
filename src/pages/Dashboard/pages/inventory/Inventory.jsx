@@ -303,18 +303,13 @@ const Inventory = () => {
             <h1>{tx("auto.inventory_300d")}</h1>
             <p>{tx("auto.manageYourStockAndSupply_a8eb")}</p>
           </div>
-          <div className="biw_page_actions">
-          <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
-            <Upload size={18} />
-            <span>Import</span>
-          </button>
-          <Button
-            variant="primary"
-            size="large"
-            icon={<Plus size={24} />}
-            onClick={handleAddInventoryClick}
-            className="ipolsbbb"
-          />
+          <div className="biw_title_actions is-on-green">
+            <button type="button" className="biw_title_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel" aria-label="Import inventory">
+              <Upload size={18} />
+            </button>
+            <button type="button" className="biw_title_btn is-primary" onClick={handleAddInventoryClick} title={tx("auto.addInventory_224f")} aria-label={tx("auto.addInventory_224f")}>
+              <Plus size={20} />
+            </button>
           </div>
         </div>
         <div className="dddd">

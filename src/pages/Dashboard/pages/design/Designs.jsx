@@ -176,6 +176,20 @@ const Designs = () => {
       {/* Header */}
       <div className="designs-header">
         <h1 className="designs-title">{tx("auto.yourDesignsGallery_39a1")}</h1>
+        {/* Phones: Add design sits next to the title, icon only */}
+        <button
+          type="button"
+          className="designs-title-add"
+          onClick={() => {
+            setEditMode(false);
+            setEditingDesign(null);
+            setShowAddDesignPanel(true);
+          }}
+          title={tx("auto.addDesign_8233")}
+          aria-label={tx("auto.addDesign_8233")}
+        >
+          <Plus size={20} />
+        </button>
       </div>
 
       {/* Search and Add Design Section */}
@@ -313,18 +327,6 @@ const Designs = () => {
           <span className="add-design-text">{tx("auto.addDesign_8233")}</span>
         </Button>
 
-        {/* Mobile Floating Button */}
-        <Button
-          variant="primary"
-          size="large"
-          icon={<Plus size={24} />}
-          className="add-design-btn-mobile"
-          onClick={() => {
-            setEditMode(false);
-            setEditingDesign(null);
-            setShowAddDesignPanel(true);
-          }}
-        />
       </div>
 
       {/* Category Tabs */}

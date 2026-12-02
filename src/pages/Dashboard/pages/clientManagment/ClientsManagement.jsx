@@ -331,6 +331,15 @@ const ClientsManagement = () => {
       {/* Header */}
       <div className="clients-header">
         <h1 className="clients-title">{tx("auto.yourClientInformationHub_4bd0")}</h1>
+        {/* Phones: Import and Add client sit next to the title, icons only */}
+        <div className="biw_title_actions">
+          <button type="button" className="biw_title_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel" aria-label="Import clients">
+            <Upload size={18} />
+          </button>
+          <button type="button" className="biw_title_btn is-primary" onClick={() => setShowAddClient(true)} title={tx("auto.addClient_d2ba")} aria-label={tx("auto.addClient_d2ba")}>
+            <Plus size={20} />
+          </button>
+        </div>
       </div>
 
       {/* Search and Add Client Section */}
@@ -447,7 +456,7 @@ const ClientsManagement = () => {
         </div>
         </div>
 
-        <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
+        <button type="button" className="biw_open_btn biw_desktop_only" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
             <Upload size={18} />
             <span>Import</span>
           </button>
@@ -463,14 +472,6 @@ const ClientsManagement = () => {
           <span className="add-client-text">{tx("auto.addClient_d2ba")}</span>
         </Button>
 
-        {/* Mobile Floating Button */}
-        <Button
-          variant="primary"
-          size="large"
-          icon={<Plus size={24} />}
-          onClick={() => setShowAddClient(true)}
-          className="add-client-btn-mobile"
-        />
       </div>
 
       {/* Add / Edit Client Panel */}

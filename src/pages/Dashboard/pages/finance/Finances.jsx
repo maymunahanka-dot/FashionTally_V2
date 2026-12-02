@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext } from "react";
+import "../../../../components/BulkImport/ImportWizard.css";
 import { Search, Filter, Plus, ArrowUpRight, ArrowDownRight, Wallet } from "lucide-react";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import Button from "../../../../components/button/Button";
@@ -262,13 +263,11 @@ const Finances = () => {
             <h1>{tx("auto.finances_4f05")}</h1>
             <p>{tx("auto.manageYourFinances_47f0")}</p>
           </div>
-          <Button
-            variant="primary"
-            size="large"
-            icon={<Plus size={24} />}
-            onClick={handleAddTransactionClick}
-            className="finn_ipolsbbb"
-          />
+          <div className="biw_title_actions is-on-green">
+            <button type="button" className="biw_title_btn is-primary" onClick={handleAddTransactionClick} title="Add transaction" aria-label="Add transaction">
+              <Plus size={20} />
+            </button>
+          </div>
         </div>
         <div className="finn_stats_header">
           <h2 className="finn_stats_period">{tl(financeData.month)}</h2>

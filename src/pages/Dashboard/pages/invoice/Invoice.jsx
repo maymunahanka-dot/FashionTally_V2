@@ -895,18 +895,13 @@ const Invoice = () => {
             <h1>{tx("auto.invoices_35f8")}</h1>
             <p>{tx("auto.manageYourInvoices_78c0")}</p>
           </div>
-          <div className="biw_page_actions">
-          <button type="button" className="biw_open_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel">
-            <Upload size={18} />
-            <span>Import</span>
-          </button>
-          <Button
-            variant="primary"
-            size="large"
-            icon={<Plus size={24} />}
-            onClick={toggleCreateInvoice}
-            className="inv_ipolsbbb"
-          />
+          <div className="biw_title_actions is-on-green">
+            <button type="button" className="biw_title_btn" onClick={() => setShowImport(true)} title="Import from CSV or Excel" aria-label="Import">
+              <Upload size={18} />
+            </button>
+            <button type="button" className="biw_title_btn is-primary" onClick={toggleCreateInvoice} title="New invoice" aria-label="New invoice">
+              <Plus size={20} />
+            </button>
           </div>
         </div>
         <div className="inv_stats_header">

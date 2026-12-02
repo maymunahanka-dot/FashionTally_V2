@@ -630,3 +630,31 @@
   outline: 2px solid var(--primary-color);
   outline-offset: 2px;
 }
+
+/* Add design next to the title — phones only, icon only (replaces the floating +) */
+.designs-title-add { display: none; }
+@media (max-width: 768px) {
+  .designs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .designs-header .designs-title { min-width: 0; }
+  .designs-title-add {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #16988d 0%, #0f766e 100%);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(22, 152, 141, 0.35);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .designs-title-add:active { transform: scale(0.94); }
+}

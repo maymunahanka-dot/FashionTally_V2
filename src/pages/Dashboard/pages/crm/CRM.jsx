@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "../../../../components/BulkImport/ImportWizard.css";
 import { Crown, Shield, Plus } from "lucide-react";
 import Button from "../../../../components/button/Button";
 import LoyaltyTab from "../../../../components/LoyaltyTab";
@@ -135,12 +136,11 @@ const CRM = () => {
             <h1>CRM</h1>
             <p>{tx("auto.manageCustomerRelationships_eb26")}</p>
           </div>
-          <Button
-            variant="primary"
-            size="large"
-            icon={<Plus size={24} />}
-            className="crm_ipolsbbb"
-          />
+          <div className="biw_title_actions is-on-green">
+            <button type="button" className="biw_title_btn is-primary" title="Add" aria-label="Add">
+              <Plus size={20} />
+            </button>
+          </div>
         </div>
         <h2 className="stats-period">{tl(crmData.month)}</h2>
         <div className="crm-stats">
