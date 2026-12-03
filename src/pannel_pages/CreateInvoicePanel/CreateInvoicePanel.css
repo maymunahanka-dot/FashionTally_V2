@@ -313,15 +313,13 @@
     gap: 1rem;
   }
 
+  /* Phones: keep "Items" and "Add Item" on one line */
   .create_invoice_items_header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
   }
-
-  .create_invoice_add_item_btn {
-    align-self: flex-end;
-  }
+  .create_invoice_items_header .create_invoice_section_title { margin: 0; }
 
   .create_invoice_submit_btn {
     padding: 0.875rem 1.5rem;

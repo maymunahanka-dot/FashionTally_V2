@@ -234,12 +234,16 @@
   flex-wrap: wrap;
   row-gap: 0.75rem;
 }
-.clients-controls > .search-sort-row,
-.inventory_controls > .search-sort-row,
-.o_m_order_controls > .search-sort-row,
-.inv_invoice_controls > .search-sort-row {
-  flex: 1 1 340px;
-  min-width: min(340px, 100%);
+/* Only on wider screens: on phones the toolbar stacks in a column, where a 340px basis
+   would turn into a 340px height (big empty space above and below the search) */
+@media (min-width: 769px) {
+  .clients-controls > .search-sort-row,
+  .inventory_controls > .search-sort-row,
+  .o_m_order_controls > .search-sort-row,
+  .inv_invoice_controls > .search-sort-row {
+    flex: 1 1 340px;
+    min-width: min(340px, 100%);
+  }
 }
 
 /* In the green phone headers the Import button needs a light background to be seen */

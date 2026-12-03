@@ -901,6 +901,7 @@ const CreateInvoicePanel = ({ onClose, selectedInvoice, isEditMode, onSuccess, i
               variant="rounded"
               min="0"
               max="100"
+              step="any"
             />
           </div>
           <div className="create_invoice_form_group create_invoice_form_group_half">
@@ -914,6 +915,7 @@ const CreateInvoicePanel = ({ onClose, selectedInvoice, isEditMode, onSuccess, i
               variant="rounded"
               min="0"
               max="100"
+              step="any"
             />
           </div>
         </div>

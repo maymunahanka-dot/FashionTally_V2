@@ -1110,3 +1110,9 @@
   font-size: 0.95rem;
   margin: 0;
 }
+
+/* Phones: less empty space under the search bar */
+@media (max-width: 768px) {
+  .jkj > .inventory_controls { margin-bottom: 0; }
+  .jkj:has(> .inventory_controls) { padding-bottom: 12px; }
+}
