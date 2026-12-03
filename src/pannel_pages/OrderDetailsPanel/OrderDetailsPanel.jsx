@@ -1,8 +1,5 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect } from "react";
 import { X, Edit3, Phone, Mail, Calendar, Package, Trash2 } from "lucide-react";
-import { doc, updateDoc, deleteDoc } from "firebase/firestore";
-import { db } from "../../backend/firebase.config";
-import NewAuthContext from "../../contexts/NewAuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { MoneyAmount } from "../../components/MoneyAmount/MoneyAmount";
 import "./OrderDetailsPanel.css";
@@ -14,10 +11,9 @@ import { tl } from "../../i18n";
 
 import { dateLocale } from "../../i18n";
 
-const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
+const OrderDetailsPanel = ({ order, onClose, onEdit, onChanged }) => {
   const { t: tx } = useTranslation();
   const { isDark } = useTheme();
-  const { user } = useContext(NewAuthContext);
   const [currentStatus, setCurrentStatus] = useState(
     order?.status || "Pending"
   );
@@ -35,21 +31,37 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
     }
   };
 
-  const handleStatusChange = async (newStatus) => {
-    if (!order?.id || !user?.email || updating) return;
+  // Status values saved in the database (same as the mobile app) and their labels
+  const STATUS_LABELS = {
+    pending: "Pending",
+    confirmed: "Confirmed",
+    "in-progress": "In Progress",
+    completed: "Completed",
+    delivered: "Delivered",
+    cancelled: "Cancelled",
+  };
+  const labelToValue = (label) =>
+    Object.keys(STATUS_LABELS).find((k) => STATUS_LABELS[k].toLowerCase() === String(label || "").toLowerCase()) || "pending";
+
+  const handleStatusChange = async (newValue) => {
+    if (!order?.id || updating) return;
 
     setUpdating(true);
     try {
-      // Map UI status to database status
-      const dbStatus = mapUIStatusToDatabase(newStatus);
+      const token = localStorage.getItem("authToken");
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/order/edit/${encodeURIComponent(order.id)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ status: newValue }),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false) throw new Error(data.error || `HTTP ${res.status}`);
 
-      await updateDoc(doc(db, "fashiontally_designs", order.id), {
-        status: dbStatus,
-        updatedAt: new Date(),
-      });
-
-      setCurrentStatus(newStatus);
-      console.log("Order status updated successfully");
+      setCurrentStatus(STATUS_LABELS[newValue] || "Pending");
+      onChanged?.();
     } catch (error) {
       console.error("Error updating order status:", error);
       alert(tx("auto.failedToUpdateOrderStatus_7beb"));
@@ -58,22 +70,8 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
     }
   };
 
-  // Map UI status to database status
-  const mapUIStatusToDatabase = (uiStatus) => {
-    switch (uiStatus) {
-      case "In Progress":
-        return "Active";
-      case "Completed":
-        return "Archived";
-      default:
-        return "Active";
-    }
-  };
-
-
-
   const handleDeleteOrder = async () => {
-    if (!order?.id || !user?.email) return;
+    if (!order?.id) return;
 
     const confirmDelete = window.confirm(
       tx("tpl.areYouSureYouWant_ce29", { v0: order.title || tx("auto.untitledOrder_d54a") })
@@ -82,8 +80,13 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
     if (!confirmDelete) return;
 
     try {
-      await deleteDoc(doc(db, "fashiontally_designs", order.id));
-      console.log("Order deleted successfully");
+      const token = localStorage.getItem("authToken");
+      const res = await fetch(
+        `${import.meta.env.VITE_BACKEND_URL}/api/order/delete/${encodeURIComponent(order.id)}`,
+        { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      onChanged?.();
       onClose(); // Close the panel after successful deletion
     } catch (error) {
       console.error("Error deleting order:", error);
@@ -149,6 +152,8 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
     },
     orderDetails: {
       item: order.title || "Untitled Order",
+      orderType: order.garmentType || order.category || order.originalData?.category || "",
+      quantity: Number(order.quantity) || 0,
       fabric: order.fabric || order.originalData?.materials?.[0] || "Not specified",
       deliveryDate: order.dueDate
         ? (order.dueDate instanceof Date ? order.dueDate.toLocaleDateString(dateLocale()) : new Date(order.dueDate).toLocaleDateString(dateLocale()))
@@ -229,16 +234,15 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
           <div className="odp_status-container">
             <select
               className={`odp_status-select ${getStatusColor(currentStatus)}`}
-              value={currentStatus.toLowerCase().replace(" ", "-")}
-              onChange={(e) => {
-                const newStatus = e.target.options[e.target.selectedIndex].text;
-                handleStatusChange(newStatus);
-              }}
+              value={labelToValue(currentStatus)}
+              onChange={(e) => handleStatusChange(e.target.value)}
               disabled={updating}
             >
               <option value="pending">{tx("auto.pending_96f6")}</option>
+              <option value="confirmed">{tl("Confirmed")}</option>
               <option value="in-progress">{tx("auto.inProgress_f61e")}</option>
               <option value="completed">{tx("auto.completed_1798")}</option>
+              <option value="delivered">{tl("Delivered")}</option>
               <option value="cancelled">{tx("auto.cancelled_a1bf")}</option>
             </select>
             {updating && <span className="odp_updating-text">{tx("auto.updating_e349")}</span>}
@@ -282,7 +286,9 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
                   <p className="odp_detail-main">
                     {tl(orderDetails.orderDetails.item)}
                   </p>
-                  <p className="odp_detail-sub">{tx("auto.customDress_2197")}</p>
+                  <p className="odp_detail-sub">
+                    {orderDetails.orderDetails.orderType ? `${tl("Order type")}: ${tl(orderDetails.orderDetails.orderType)}` : tx("auto.customDress_2197")}
+                  </p>
                 </div>
               </div>
             </div>
@@ -297,7 +303,11 @@ const OrderDetailsPanel = ({ order, onClose, onEdit }) => {
                   <p className="odp_detail-main">
                     {tl(orderDetails.orderDetails.fabric)}
                   </p>
-                  <p className="odp_detail-sub">{tx("auto.material_d816")}</p>
+                  <p className="odp_detail-sub">
+                    {orderDetails.orderDetails.quantity > 0
+                      ? `${tl("Quantity")}: ${orderDetails.orderDetails.quantity} ${tl(orderDetails.orderDetails.quantity === 1 ? "yard" : "yards")}`
+                      : tx("auto.material_d816")}
+                  </p>
                 </div>
               </div>
             </div>

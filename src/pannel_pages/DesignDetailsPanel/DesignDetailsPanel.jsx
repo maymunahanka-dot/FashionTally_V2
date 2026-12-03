@@ -182,6 +182,13 @@ const DesignDetailsPanel = ({ design, onClose, onEdit, onDelete }) => {
             </div>
           )}
 
+          {design.clientPhone && (
+            <div className="info-group">
+              <label className="info-label">{tl("Client Phone")}</label>
+              <p className="info-value">{design.clientPhone}</p>
+            </div>
+          )}
+
           {/* Description */}
           {design.description && (
             <div className="info-group">

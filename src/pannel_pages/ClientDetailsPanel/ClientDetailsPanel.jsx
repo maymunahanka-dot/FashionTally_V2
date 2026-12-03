@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Mail, Phone, Package, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, Mail, Phone, Package, Pencil, Trash2, MapPin, StickyNote } from "lucide-react";
 import {
   ClientOverview,
   ClientMeasurements,
@@ -152,6 +152,18 @@ const ClientDetailsPanel = ({
                 {tx("auto.lastOrder_cc82")}{" "}{tl(formatDate(client.lastOrder))}
               </span>
             </div>
+            {client.address ? (
+              <div className="client_details_contact_item">
+                <MapPin size={16} className="client_details_contact_icon" />
+                <span className="client_details_contact_text">{client.address}</span>
+              </div>
+            ) : null}
+            {client.notes ? (
+              <div className="client_details_contact_item" style={{ alignItems: "flex-start" }}>
+                <StickyNote size={16} className="client_details_contact_icon" style={{ flexShrink: 0, marginTop: 2 }} />
+                <span className="client_details_contact_text" style={{ whiteSpace: "pre-line" }}>{client.notes}</span>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

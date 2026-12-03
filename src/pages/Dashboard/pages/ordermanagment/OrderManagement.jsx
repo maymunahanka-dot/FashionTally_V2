@@ -92,11 +92,20 @@ const OrderManagement = () => {
   
   // Map database status to UI status
   const mapStatusToUI = (dbStatus) => {
-    switch (dbStatus) {
-      case "Active":
+    // The app saves lower-case values (pending, in-progress, …); older web orders used Active / Archived
+    switch (String(dbStatus || "").toLowerCase()) {
+      case "active":
+      case "in-progress":
         return "In Progress";
-      case "Archived":
+      case "archived":
+      case "completed":
         return "Completed";
+      case "confirmed":
+        return "Confirmed";
+      case "delivered":
+        return "Delivered";
+      case "cancelled":
+        return "Cancelled";
       default:
         return "Pending";
     }
@@ -445,6 +454,7 @@ const OrderManagement = () => {
             setSelectedOrder(null);
           }}
           onEdit={handleEditOrder}
+          onChanged={fetchOrders}
         />
       </SlideInMenu>
     </div>
