@@ -14,7 +14,8 @@ import { FaArrowTrendUp } from "react-icons/fa6";
 import { TbUserStar } from "react-icons/tb";
 import { IoSettingsOutline } from "react-icons/io5";
 import { RiApps2AiLine } from "react-icons/ri";
-import { MdSupportAgent } from "react-icons/md";
+import { MdSupportAgent, MdOutlineConfirmationNumber } from "react-icons/md";
+import { openSupportTickets } from "../TicketingWidget/TicketingWidget";
 // FASHION REFAB (paused): uncomment to turn it back on
 // import { GiRolledCloth } from "react-icons/gi";
 
@@ -312,16 +313,30 @@ const Sidebar = () => {
           <div className="sidebar-settings">
             {/* App Download Buttons */}
             <div className="sidebar-app-downloads">
-              {/* Expert Support */}
-              <a
-                href="https://wa.me/2347070274857"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="sidebar-support-btn"
-              >
-                <MdSupportAgent className="support-icon" />
-                <span className="support-label">{t("nav.support")}</span>
-              </a>
+              {/* Expert Support (WhatsApp) + Support tickets (opens the ticket panel), side by side */}
+              <div className="sidebar-support-row">
+                <a
+                  href="https://wa.me/2347070274857"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sidebar-support-btn"
+                >
+                  <MdSupportAgent className="support-icon" />
+                  <span className="support-label">{t("nav.support")}</span>
+                </a>
+                <button
+                  type="button"
+                  className="sidebar-support-btn"
+                  onClick={() => {
+                    setIsMobileOpen(false);
+                    openSupportTickets();
+                  }}
+                  title={tx("auto.supportHelp_65ec")}
+                >
+                  <MdOutlineConfirmationNumber className="support-icon" />
+                  <span className="support-label">{tl("Tickets")}</span>
+                </button>
+              </div>
 
               <a
                 href="https://play.google.com/store/apps/details?id=com.fashion.fashiontally&pli=1"

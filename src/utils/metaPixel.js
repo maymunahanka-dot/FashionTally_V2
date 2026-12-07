@@ -133,5 +133,5 @@ export function rememberFbclid() {
 export function trackSignup(meta) {
   if (!meta) return;
   if (meta.registrationEventId) track("CompleteRegistration", { content_name: "FashionTally account", status: "registered" }, { eventID: meta.registrationEventId });
-  if (meta.trialEventId) track("StartTrial", { currency: "NGN", value: 0, predicted_ltv: 0 }, { eventID: meta.trialEventId });
+  if (meta.trialEventId) track("StartTrial", { currency: "NGN", value: 500, predicted_ltv: 500 }, { eventID: meta.trialEventId });
 }

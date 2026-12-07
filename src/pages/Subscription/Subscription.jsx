@@ -180,8 +180,9 @@ export default function SubscriptionPage() {
       newErrors.email = tx("auto.emailIsInvalid_fe7d");
     if (!paymentForm.phoneNumber.trim())
       newErrors.phoneNumber = tx("auto.phoneNumberIsRequired_f845");
-    else if (!/^(\+234|0)[789]\d{9}$/.test(paymentForm.phoneNumber))
-      newErrors.phoneNumber = tx("auto.invalidNigerianPhoneNumber_8c4f");
+    else if (!/^(0[789]\d{9}|\+\d{7,15})$/.test(paymentForm.phoneNumber.replace(/[\s()-]/g, "")))
+      // Nigerian local (080...) or any international number with its country code (+234..., +44...)
+      newErrors.phoneNumber = tx("auto.pleaseEnterAValidPhone_4986");
     if (!paymentForm.businessName.trim())
       newErrors.businessName = tx("auto.businessNameIsRequired_b048");
     if (!paymentForm.address.trim()) newErrors.address = tx("auto.addressIsRequired_34bb");

@@ -256,6 +256,23 @@
   cursor: pointer;
 }
 
+.sidebar-support-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.sidebar-support-row .sidebar-support-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-bottom: 0;
+  padding: 7px 6px;
+  gap: 5px;
+  font: inherit;
+  text-align: left;
+}
+.sidebar-support-row .support-icon { width: 16px; height: 16px; }
+.sidebar-support-row .support-label { white-space: normal; line-height: 1.15; }
+
 .sidebar-support-btn:hover {
   opacity: 0.88;
   transform: translateY(-1px);

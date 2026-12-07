@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import "./TicketingWidget.css";
 
 import { useTranslation } from "react-i18next";
@@ -575,6 +575,10 @@ function ViewThread({ ticket, onBack, onClose, onTicketUpdate }) {
 
 // ── Main widget ───────────────────────────────────────────────────────────────
 
+/** Fire this to open the support-ticket panel from anywhere (e.g. the sidebar). */
+export const OPEN_TICKETS_EVENT = "ft:open-support-tickets";
+export const openSupportTickets = () => window.dispatchEvent(new Event(OPEN_TICKETS_EVENT));
+
 export default function TicketingWidget() {
   const { t: tx } = useTranslation();
   // view: "home" | "subissues" | "form" | "created" | "thread"
@@ -603,67 +607,18 @@ export default function TicketingWidget() {
     }
   }, []);
 
-  // ── Draggable button on phone-sized screens (so it never covers an "Add" button) ──
-  const FAB_SIZE = 48;
-  const FAB_POS_KEY = "ft_ticket_fab_pos";
-  const isSmallScreen = () => window.matchMedia("(max-width: 768px)").matches;
-  const [fabPos, setFabPos] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(FAB_POS_KEY) || "null");
-      return saved && Number.isFinite(saved.x) && Number.isFinite(saved.y) ? saved : null;
-    } catch {
-      return null;
-    }
-  });
-  const drag = useRef(null);
-  const suppressClick = useRef(false); // set right after a drag so it doesn't count as a tap
-  const clampPos = (x, y) => ({
-    x: Math.min(Math.max(8, x), window.innerWidth - FAB_SIZE - 8),
-    y: Math.min(Math.max(8, y), window.innerHeight - FAB_SIZE - 8),
-  });
-  // Keep it on screen when the window size changes (e.g. phone rotated)
-  useEffect(() => {
-    const onResize = () => setFabPos((p) => (p ? clampPos(p.x, p.y) : p));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  const onFabPointerDown = (e) => {
-    if (!isSmallScreen()) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    drag.current = { dx: e.clientX - r.left, dy: e.clientY - r.top, startX: e.clientX, startY: e.clientY, moved: false };
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-  const onFabPointerMove = (e) => {
-    const d = drag.current;
-    if (!d) return;
-    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 6) return;
-    d.moved = true;
-    setFabPos(clampPos(e.clientX - d.dx, e.clientY - d.dy));
-  };
-  const onFabPointerUp = () => {
-    const d = drag.current;
-    drag.current = null;
-    if (d?.moved) {
-      setFabPos((p) => {
-        try {
-          if (p) localStorage.setItem(FAB_POS_KEY, JSON.stringify(p));
-        } catch {
-          /* ignore */
-        }
-        return p;
-      });
-      // a drag must not also open the panel
-      suppressClick.current = true;
-      setTimeout(() => (suppressClick.current = false), 0);
-    }
-  };
   // Open: always load tickets so "My tickets" is fresh
   const handleOpen = () => {
-    if (suppressClick.current) return;
     setIsOpen(true);
     loadTickets();
   };
+
+  // Opened from the sidebar "Support Ticket" button (no floating button any more)
+  useEffect(() => {
+    const open = () => handleOpen();
+    window.addEventListener(OPEN_TICKETS_EVENT, open);
+    return () => window.removeEventListener(OPEN_TICKETS_EVENT, open);
+  });
 
   const reset = () => {
     setView("home");
@@ -733,23 +688,6 @@ export default function TicketingWidget() {
 
   return (
     <>
-      {/* FAB */}
-      <button
-        className={`ticket-fab${fabPos ? " is-placed" : ""}`}
-        onClick={handleOpen}
-        onPointerDown={onFabPointerDown}
-        onPointerMove={onFabPointerMove}
-        onPointerUp={onFabPointerUp}
-        onPointerCancel={onFabPointerUp}
-        style={fabPos ? { left: fabPos.x, top: fabPos.y } : undefined}
-        aria-label="Open support"
-        title={tx("auto.supportHelp_65ec")}
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-        </svg>
-      </button>
-
       {isOpen && (
         <>
           <div className="ticket-backdrop" onClick={handleClose} />

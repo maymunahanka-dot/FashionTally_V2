@@ -366,7 +366,7 @@ const BrandPanel = ({ onClose }) => {
         <div className="brand_form_group">
           <Input
             label={tx("auto.phoneNumber_ab25")}
-            type="number"
+            type="tel"
             placeholder="+234 803 456 7890"
             value={phoneNumber}
             onChange={(e) => {

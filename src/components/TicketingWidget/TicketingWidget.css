@@ -1,27 +1,5 @@
 /* ===== TICKETING WIDGET ===== */
 
-/* FAB */
-.ticket-fab {
-  position: fixed;
-  bottom: 28px;
-  right: 28px;
-  z-index: 1200;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--primary-color);
-  color: #fff;
-  border: none;
-  border-radius: 50%;
-  width: 48px;
-  height: 48px;
-  cursor: pointer;
-  box-shadow: 0 4px 16px rgba(22, 152, 141, 0.4);
-  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-}
-.ticket-fab:hover { background: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 6px 22px rgba(22,152,141,0.5); }
-.ticket-fab:active { transform: translateY(0); }
-
 /* Backdrop */
 .ticket-backdrop {
   position: fixed;
@@ -37,12 +15,14 @@
 /* Panel */
 .ticket-panel {
   position: fixed;
-  bottom: 84px;
+  bottom: 20px;
   right: 28px;
   z-index: 1300;
   width: 380px;
-  height: 600px;
-  max-height: 600px;
+  /* always fits the screen height (opened from the sidebar, no floating button below it) */
+  height: min(600px, calc(100vh - 40px));
+  height: min(600px, calc(100dvh - 40px));
+  max-height: none;
   border-radius: 18px;
   overflow: hidden;
   display: flex;
@@ -515,13 +495,11 @@
 @media (max-width: 480px) {
   .ticket-panel {
     right: 12px;
-    bottom: 76px;
+    bottom: 12px;
     width: calc(100vw - 24px);
-    max-height: 75vh;
+    height: calc(100vh - 24px);
+    height: calc(100dvh - 24px);
   }
-  .ticket-fab { right: 16px; bottom: 96px; touch-action: none; }
-  /* Moved by dragging: placed by left/top instead of the corner */
-  .ticket-fab.is-placed { right: auto; bottom: auto; }
 }
 
 /* ── Error banner ── */
@@ -611,7 +589,4 @@
 }
 .tw-attachment-pdf:hover { border-color: var(--primary-color); background: var(--hover-bg); }
 
-/* On larger screens the button always stays in its corner */
-@media (min-width: 769px) {
-  .ticket-fab.is-placed { left: auto !important; top: auto !important; }
-}
+
