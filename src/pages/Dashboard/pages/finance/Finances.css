@@ -74,7 +74,7 @@
 
 .finn_stats_header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end; /* month title removed: keep the filter on the right */
   align-items: center;
   margin-bottom: 2rem;
 }

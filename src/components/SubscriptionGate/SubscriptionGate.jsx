@@ -28,7 +28,7 @@ import { dateLocale } from "../../i18n";
 
 
 /** Pages that stay open when the trial or plan has ended (keep in step with the mobile app). */
-const FREE_PLAN_FEATURES = ["Dashboard Analytics", "Client Management", "Invoicing"];
+const FREE_PLAN_FEATURES = ["Dashboard Analytics", "Client Management", "Invoicing", "Settings Management"];
 
 // Import pricing plans matching tally-main
 const pricingPlans = [

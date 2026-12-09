@@ -904,9 +904,6 @@ const Invoice = () => {
             </button>
           </div>
         </div>
-        <div className="inv_stats_header">
-          <h2 className="inv_stats_period">{tx("auto.december2025_e5c6")}</h2>
-        </div>
         <div className="inv_invoice_stats">
           <div className="inv_stat_card">
             <div className="inv_stat_content">

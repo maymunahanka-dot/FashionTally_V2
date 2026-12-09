@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { tl } from "../../i18n";
+import i18n, { tl } from "../../i18n";
 import "./AiAssistant.css";
 
 /**
@@ -162,6 +162,114 @@ const IconSend = () => (
     <path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
   </svg>
 );
+const IconMic = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0" /><path d="M12 18v3" />
+  </svg>
+);
+const IconStop = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
+);
+
+// Record endpoints the AI's draft changes may use (create / edit only; never delete)
+const ACTION_PATH = /^\/api\/(client|order|appointment|inventory|measurement|invoice)\/(create|edit\/[^/]+)$/;
+
+const IconPlus = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+);
+const IconPencil = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+  </svg>
+);
+const IconCheck = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+const IconAlert = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5v.01" /></svg>
+);
+
+const STATUS_BADGE = {
+  pending: "Needs your OK",
+  done: "Saved",
+  failed: "Not saved",
+  cancelled: "Cancelled",
+};
+
+/** "old → new" values are shown with the old one crossed out and the new one highlighted */
+function LineValue({ value }) {
+  const parts = String(value).split(" → ");
+  if (parts.length !== 2) return <>{value}</>;
+  return (
+    <>
+      <span className="aiw-action-old">{parts[0]}</span>
+      <span className="aiw-action-arrow" aria-hidden="true">→</span>
+      <span className="aiw-action-new">{parts[1]}</span>
+    </>
+  );
+}
+
+/** A change the AI prepared: the person checks it and taps Confirm (or Cancel). */
+function ActionCard({ action, busy, onConfirm, onCancel }) {
+  const { status = "pending", title, lines = [], error, kind = "" } = action;
+  const isEdit = kind.startsWith("edit") || kind === "save_measurements";
+  return (
+    <div className={`aiw-action is-${status}${busy ? " is-busy" : ""}`}>
+      <div className="aiw-action-head">
+        <span className={`aiw-action-icon${isEdit ? " is-edit" : ""}`}>{isEdit ? <IconPencil /> : <IconPlus />}</span>
+        <div className="aiw-action-heading">
+          <span className="aiw-action-kicker">{isEdit ? tl("Change to save") : tl("New record")}</span>
+          <span className="aiw-action-title">{title}</span>
+        </div>
+        <span className={`aiw-action-badge is-${status}`}>{tl(STATUS_BADGE[status] || status)}</span>
+      </div>
+
+      {lines.length > 0 && (
+        <dl className="aiw-action-lines">
+          {lines.map(([k, v], i) => (
+            <div key={i} className="aiw-action-line">
+              <dt>{k}</dt>
+              <dd><LineValue value={v} /></dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {status === "done" && (
+        <div className="aiw-action-result is-done">
+          <span className="aiw-action-result-icon"><IconCheck /></span>
+          {tl("Saved to your FashionTally.")}
+        </div>
+      )}
+      {status === "cancelled" && <div className="aiw-action-result">{tl("Cancelled — nothing was saved.")}</div>}
+      {status === "failed" && (
+        <div className="aiw-action-result is-failed">
+          <span className="aiw-action-result-icon"><IconAlert /></span>
+          <span>{error || tl("Could not save")}</span>
+        </div>
+      )}
+
+      {(status === "pending" || status === "failed") && (
+        <>
+          <div className="aiw-action-btns">
+            <button type="button" className="aiw-action-cancel" onClick={onCancel} disabled={busy}>
+              {tl("Cancel")}
+            </button>
+            <button type="button" className="aiw-action-confirm" onClick={onConfirm} disabled={busy}>
+              {busy ? <span className="aiw-spinner" aria-hidden="true" /> : <IconCheck />}
+              {busy ? tl("Saving…") : status === "failed" ? tl("Try again") : tl("Confirm")}
+            </button>
+          </div>
+          {status === "pending" && <p className="aiw-action-hint">{tl("Nothing is saved until you tap Confirm.")}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+// Voice notes: the browser turns speech into text (free, no extra AI tokens).
+// Chrome, Edge and Safari support it; where it is missing the mic button is hidden.
+const SpeechRecognition = typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
 
 export default function AiAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -233,7 +341,7 @@ export default function AiAssistant() {
     try {
       const data = await api("/api/ai/chat");
       setChatId(data.chatId);
-      setMessages((data.messages || []).map((m) => ({ role: m.role, content: m.content })));
+      setMessages((data.messages || []).map((m) => ({ role: m.role, content: m.content, actions: m.actions || [] })));
       setUsage(data.usage);
       setUnavailable(data.enabled === false);
     } catch (e) {
@@ -269,6 +377,7 @@ export default function AiAssistant() {
   const send = async (textArg) => {
     const text = String(textArg ?? input).trim();
     if (!text || sending) return;
+    recRef.current?.abort(); // sending ends a voice note
     setInput("");
     setError("");
     setMessages((m) => [...m, { role: "user", content: text }]);
@@ -286,7 +395,7 @@ export default function AiAssistant() {
           next.push({ role: "note", content: data.carriedOver ? `${tl("New chat started. I remember:")} ${data.carriedOver}` : tl("New chat started.") });
           next.push(q);
         }
-        next.push({ role: "assistant", content: data.reply });
+        next.push({ role: "assistant", content: data.reply, actions: data.actions || [] });
         return next;
       });
     } catch (e) {
@@ -313,6 +422,52 @@ export default function AiAssistant() {
     }
   };
 
+  // ── Voice note: speech → text in the box (the person checks it, then sends) ──
+  const [listening, setListening] = useState(false);
+  const recRef = useRef(null);
+
+  const stopVoice = () => recRef.current?.stop();
+
+  const startVoice = () => {
+    if (!SpeechRecognition || listening) return;
+    setError("");
+    const rec = new SpeechRecognition();
+    rec.lang = i18n.language === "fr" ? "fr-FR" : "en-NG";
+    rec.continuous = true;
+    rec.interimResults = true;
+    const before = input.trim() ? `${input.trim()} ` : "";
+    rec.onresult = (e) => {
+      let said = "";
+      for (let i = 0; i < e.results.length; i++) said += e.results[i][0].transcript;
+      setInput((before + said).slice(0, 1000));
+    };
+    rec.onerror = (e) => {
+      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+        setError(tl("Allow the microphone in your browser to use voice notes."));
+      } else if (e.error !== "no-speech" && e.error !== "aborted") {
+        setError(tl("Voice note did not work. Please try again or type your question."));
+      }
+    };
+    rec.onend = () => {
+      setListening(false);
+      recRef.current = null;
+      inputRef.current?.focus();
+    };
+    recRef.current = rec;
+    try {
+      rec.start();
+      setListening(true);
+    } catch {
+      recRef.current = null;
+    }
+  };
+
+  // Stop listening when the panel closes or the component goes away
+  useEffect(() => {
+    if (!isOpen) recRef.current?.abort();
+  }, [isOpen]);
+  useEffect(() => () => recRef.current?.abort(), []);
+
   const onKeyDown = (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -321,6 +476,64 @@ export default function AiAssistant() {
   };
 
   const limitReached = usage && usage.remaining <= 0;
+
+  // ── Draft changes from the AI: nothing is saved until the person taps Confirm ──
+  const [busyAction, setBusyAction] = useState(null);
+
+  const setActionState = (id, patch) =>
+    setMessages((list) =>
+      list.map((m) => (m.actions?.some((a) => a.id === id) ? { ...m, actions: m.actions.map((a) => (a.id === id ? { ...a, ...patch } : a)) } : m))
+    );
+
+  const reportAction = (id, status, err) =>
+    api("/api/ai/chat/action", { method: "POST", body: JSON.stringify({ chatId, actionId: id, status, error: err }) }).catch(() => {});
+
+  const confirmAction = async (a) => {
+    if (busyAction || a.status === "done") return;
+    // Only create (POST) / edit (PUT) on the normal record endpoints — never delete
+    const ok = (a.requests || []).length > 0 && a.requests.every((r) => (r.method === "POST" || r.method === "PUT") && ACTION_PATH.test(r.path));
+    if (!ok) {
+      setActionState(a.id, { status: "failed", error: tl("This change is not allowed.") });
+      return;
+    }
+    setBusyAction(a.id);
+    try {
+      for (const r of a.requests) {
+        const res = await fetch(`${BASE}${r.path}`, {
+          method: r.method,
+          headers: { ...authHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify(r.body),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.success === false) throw new Error(data.error || data.message || tl("Could not save"));
+      }
+      setActionState(a.id, { status: "done", error: undefined });
+      reportAction(a.id, "done");
+      window.dispatchEvent(new CustomEvent("ft:data-changed", { detail: { kind: a.kind } }));
+    } catch (e) {
+      setActionState(a.id, { status: "failed", error: e.message });
+      reportAction(a.id, "failed", e.message);
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const cancelAction = (a) => {
+    if (busyAction || a.status === "done") return;
+    setActionState(a.id, { status: "cancelled" });
+    reportAction(a.id, "cancelled");
+  };
+
+  // Testing only: the backend shows this (usage.canReset) only when AI_ALLOW_USAGE_RESET=true
+  const resetUsage = async () => {
+    try {
+      setUsage(await api("/api/ai/usage/reset", { method: "POST", body: "{}" }));
+      setError("");
+      inputRef.current?.focus();
+    } catch (e) {
+      setError(e.message);
+    }
+  };
 
   return (
     <>
@@ -342,7 +555,7 @@ export default function AiAssistant() {
         <div className="aiw-panel" role="dialog" aria-label={tl("AI assistant")}>
           <div className="aiw-header">
             <div className="aiw-header-left">
-              <span className="aiw-logo"><IconChat /></span>
+              <span className="aiw-logo"><IconChat /><span className="aiw-online" aria-hidden="true" /></span>
               <div className="aiw-title-wrap">
                 <h2 className="aiw-title">{tl("FashionTally AI")}</h2>
                 {usage && (
@@ -397,6 +610,16 @@ export default function AiAssistant() {
                   {m.role !== "user" && <span className="aiw-msg-avatar"><IconChat /></span>}
                   <div className="aiw-msg-text">
                     {m.role === "user" ? m.content : <RichText text={m.content} />}
+                    {m.role === "assistant" &&
+                      (m.actions || []).map((a) => (
+                        <ActionCard
+                          key={a.id}
+                          action={a}
+                          busy={busyAction === a.id}
+                          onConfirm={() => confirmAction(a)}
+                          onCancel={() => cancelAction(a)}
+                        />
+                      ))}
                   </div>
                 </div>
               )
@@ -417,6 +640,11 @@ export default function AiAssistant() {
                 : limitReached && !error
                 ? tl("You've reached today's assistant limit. It resets tomorrow.")
                 : error}
+              {limitReached && usage?.canReset && (
+                <button type="button" className="aiw-reset" onClick={resetUsage}>
+                  {tl("Reset (testing)")}
+                </button>
+              )}
             </div>
           )}
 
@@ -430,9 +658,21 @@ export default function AiAssistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
-              placeholder={tl("Message FashionTally AI…")}
+              placeholder={listening ? tl("Listening… speak now") : tl("Message FashionTally AI…")}
               disabled={unavailable}
             />
+            {SpeechRecognition && (
+              <button
+                type="button"
+                className={`aiw-mic${listening ? " is-listening" : ""}`}
+                onClick={listening ? stopVoice : startVoice}
+                disabled={sending || unavailable || limitReached}
+                aria-label={listening ? tl("Stop voice note") : tl("Voice note")}
+                title={listening ? tl("Stop voice note") : tl("Voice note")}
+              >
+                {listening ? <IconStop /> : <IconMic />}
+              </button>
+            )}
             <button
               className="aiw-send"
               onClick={() => send()}

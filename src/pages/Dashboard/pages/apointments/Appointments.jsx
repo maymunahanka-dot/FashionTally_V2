@@ -321,7 +321,9 @@ const Appointments = () => {
 
       {/* Date and Update Info */}
       <div className="app_date_info_section">
-        <div className="app_current_date">12/16/2025</div>
+        <div className="app_current_date">
+          {new Date().toLocaleDateString(dateLocale("en-US"), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+        </div>
         <div className="app_update_info">{tx("auto.updated20secsAgo_2b7c")}</div>
       </div>
 

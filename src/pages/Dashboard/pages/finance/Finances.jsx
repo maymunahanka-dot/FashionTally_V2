@@ -270,7 +270,6 @@ const Finances = () => {
           </div>
         </div>
         <div className="finn_stats_header">
-          <h2 className="finn_stats_period">{tl(financeData.month)}</h2>
           <div className="finn_stats_actions">
             <select
               className="finn_date_filter"

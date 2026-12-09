@@ -18,7 +18,6 @@ const CRM = () => {
 
   // CRM data using JSON structure
   const crmData = {
-    month: "December 2025",
     stats: [
       {
         icon: (
@@ -142,7 +141,6 @@ const CRM = () => {
             </button>
           </div>
         </div>
-        <h2 className="stats-period">{tl(crmData.month)}</h2>
         <div className="crm-stats">
           {crmData.stats.map((stat, index) => (
             <div key={index} className="stat-card">

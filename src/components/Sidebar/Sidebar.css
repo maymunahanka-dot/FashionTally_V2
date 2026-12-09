@@ -607,3 +607,86 @@ body.dark-theme .sidebar-download-btn {
     color: var(--text-muted);
   }
 }
+
+/* ===== Phones: fit the whole menu on screen without scrolling ===== */
+@media (max-width: 768px) {
+  .sidebar {
+    height: 100dvh;
+  }
+  .sidebar-header {
+    padding: 0.5rem 0.75rem;
+  }
+  .sidebar-logo {
+    width: 30px;
+    height: 30px;
+  }
+  .sidebar-title {
+    font-size: 1rem;
+  }
+  .sidebar-brand-info {
+    padding: 0.5rem 0.75rem;
+  }
+  .brand-info-container {
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .brand-logo-container {
+    width: 32px;
+    height: 32px;
+  }
+  .brand-name {
+    font-size: 0.8rem;
+    margin: 0;
+  }
+  .brand-address {
+    display: none;
+  }
+  .brand-contact {
+    font-size: 0.65rem;
+    margin: 0;
+  }
+  .sidebar-nav {
+    padding: 0.25rem 0 0;
+  }
+  .sidebar-menu {
+    padding: 4px 8px;
+  }
+  .sidebar-link {
+    padding: 7px 12px;
+    gap: 0.6rem;
+  }
+  .sidebar-link-active {
+    padding: 9px 12px;
+    border-radius: 12px;
+  }
+  .sidebar-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .sidebar-settings {
+    padding: 0.4rem 10px 0.6rem;
+  }
+  .sidebar-app-downloads {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+    padding-top: 6px;
+  }
+  .sidebar-support-row {
+    flex-basis: 100%;
+  }
+  .sidebar-download-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .store-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .store-btn-main {
+    font-size: 10px;
+  }
+}

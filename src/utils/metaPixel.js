@@ -99,7 +99,8 @@ export function trackViewContent() {
 const readCookie = (name) => {
   try {
     const m = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-    return m ? decodeURIComponent(m[1]) : "";
+    // Keep the value exactly as Meta saved it (no decoding): Meta flags changed click ids
+    return m ? m[1] : "";
   } catch {
     return "";
   }
@@ -108,6 +109,7 @@ const readCookie = (name) => {
 /** Meta's click ids (from the ad click) to send with sign-up, so server events can be matched */
 export function metaClickIds() {
   let fbc = readCookie("_fbc");
+  if (!/^fb\.\d\.\d+\.\S+$/.test(fbc)) fbc = ""; // ignore a broken cookie, fall back to the link
   if (!fbc) {
     try {
       const fbclid = new URLSearchParams(window.location.search).get("fbclid") || sessionStorage.getItem("ft_fbclid");
