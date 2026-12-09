@@ -16,7 +16,7 @@ import Settings from "./pages/settings/Settings";
 // FASHION REFAB (paused): uncomment to turn it back on
 // import MyScraps from "./pages/scraps/MyScraps";
 import TicketingWidget from "../../components/TicketingWidget/TicketingWidget";
-// import AiAssistant from "../../components/AiAssistant/AiAssistant"; // AI hidden for now
+import AiAssistant from "../../components/AiAssistant/AiAssistant";
 import { useNotificationSetup } from "../../hooks/useNotificationSetup";
 import "./Dashboard.css";
 
@@ -144,7 +144,7 @@ export const Dashboard = () => {
         </Routes>
       </main>
       <TicketingWidget />
-      {/* <AiAssistant /> AI hidden for now */}
+      <AiAssistant />
     </div>
   );
 };
