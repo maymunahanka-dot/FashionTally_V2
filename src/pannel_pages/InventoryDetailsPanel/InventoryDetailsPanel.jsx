@@ -11,21 +11,44 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
+  QrCode,
+  Printer,
+  Layers,
+  Phone,
+  Boxes,
+  RotateCcw,
+  Wallet,
 } from "lucide-react";
+import ItemCodeImage from "../../components/ItemCodeImage/ItemCodeImage";
+import PrintLabelsModal from "../../components/PrintLabelsModal/PrintLabelsModal";
 import NewAuthContext from "../../contexts/NewAuthContext";
 import { getEffectiveUserEmail } from "../../utils/teamUtils";
 import { formatForeign, getNgnPerUnit } from "../../utils/exchangeRate";
 import "./InventoryDetailsPanel.css";
 
 import { useTranslation } from "react-i18next";
-import { t as tx } from "../../i18n";
+import { tl, dateLocale } from "../../i18n";
 
-import { tl } from "../../i18n";
+const STATUS = {
+  "In Stock": { cls: "ok", Icon: CheckCircle },
+  "Low Stock": { cls: "low", Icon: AlertTriangle },
+  "Out of Stock": { cls: "out", Icon: XCircle },
+};
 
-import { dateLocale } from "../../i18n";
-
+/** Titled card */
+const Section = ({ icon, title, className = "", children }) => (
+  <section className={`idp-section ${className}`}>
+    <header className="idp-section-head">
+      <span className="idp-section-icon">{icon}</span>
+      <h3>{title}</h3>
+    </header>
+    <div className="idp-section-body">{children}</div>
+  </section>
+);
 
 const InventoryDetailsPanel = ({ onClose, selectedItem }) => {
+  const [codeType, setCodeType] = useState("qr"); // QR code or barcode view
+  const [showPrint, setShowPrint] = useState(false);
   const { t: tx } = useTranslation();
   const { user } = useContext(NewAuthContext);
   const [showDollars, setShowDollars] = useState(false);
@@ -64,50 +87,14 @@ const InventoryDetailsPanel = ({ onClose, selectedItem }) => {
     return null;
   }
 
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "In Stock":
-        return (
-          <CheckCircle
-            className="inventory_detail_status_icon inventory_detail_status_in_stock"
-            size={20}
-          />
-        );
-      case "Low Stock":
-        return (
-          <AlertTriangle
-            className="inventory_detail_status_icon inventory_detail_status_low_stock"
-            size={20}
-          />
-        );
-      case "Out of Stock":
-        return (
-          <XCircle
-            className="inventory_detail_status_icon inventory_detail_status_out_stock"
-            size={20}
-          />
-        );
-      default:
-        return <Package className="inventory_detail_status_icon" size={20} />;
-    }
-  };
-
-  const getStatusClass = (status) => {
-    switch (status) {
-      case "In Stock":
-        return "inventory_detail_status_badge_in_stock";
-      case "Low Stock":
-        return "inventory_detail_status_badge_low_stock";
-      case "Out of Stock":
-        return "inventory_detail_status_badge_out_stock";
-      default:
-        return "inventory_detail_status_badge_default";
-    }
-  };
+  const item = selectedItem;
+  const status = STATUS[item.status] || { cls: "none", Icon: Package };
+  const StatusIcon = status.Icon;
 
   const formatDate = (date) => {
-    if (!date) return "N/A";
-    return date.toLocaleDateString(dateLocale("en-US"), {
+    const d = date ? (date instanceof Date ? date : new Date(date)) : null;
+    if (!d || Number.isNaN(d.getTime())) return "N/A";
+    return d.toLocaleDateString(dateLocale("en-US"), {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -116,247 +103,194 @@ const InventoryDetailsPanel = ({ onClose, selectedItem }) => {
     });
   };
 
-  const formatCurrency = (amount) => {
-    return `₦${amount.toLocaleString()}`;
-  };
+  const formatCurrency = (amount) => `₦${(Number(amount) || 0).toLocaleString()}`;
 
   /** Saved Naira amount shown only in the Brand currency. */
   const money = (naira) =>
-    showDollars && usdToNgn ? formatForeign(naira, usdToNgn, secCurrency) : formatCurrency(naira);
+    showDollars && usdToNgn ? formatForeign(Number(naira) || 0, usdToNgn, secCurrency) : formatCurrency(naira);
 
-  const totalValue = selectedItem.price * selectedItem.quantity;
-  const suppliers = selectedItem.suppliers?.some((entry) => entry?.name || entry?.contact)
-    ? selectedItem.suppliers.filter((entry) => entry?.name || entry?.contact)
-    : (selectedItem.supplierName || selectedItem.supplier)
-      ? [{ name: selectedItem.supplierName || selectedItem.supplier, contact: "" }]
+  const unitPrice = Number(item.price ?? item.pricePerUnit) || 0;
+  const qty = Number(item.quantity) || 0;
+  const reorder = item.reorderPoint ?? item.minStock;
+  const totalValue = unitPrice * qty;
+  const sku = item.sku || item.code;
+  const code = String(item.barcode || "").trim();
+  const suppliers = item.suppliers?.some((entry) => entry?.name || entry?.contact)
+    ? item.suppliers.filter((entry) => entry?.name || entry?.contact)
+    : item.supplierName || item.supplier
+      ? [{ name: item.supplierName || item.supplier, contact: "" }]
       : [];
 
   return (
-    <div className="inventory_detail_panel">
+    <div className="idp">
       {/* Header */}
-      <div className="inventory_detail_header">
-        <button className="inventory_detail_close_btn" onClick={onClose}>
-          <X size={24} />
+      <header className="idp-head">
+        <button type="button" className="idp-close" onClick={onClose} aria-label={tl("Close")}>
+          <X size={20} />
         </button>
-        <div className="inventory_detail_title_section">
-          <h2 className="inventory_detail_title">{tl(selectedItem.name)}</h2>
-          <p className="inventory_detail_subtitle">
-            {tx("auto.sku_92c9")}{" "}{tl(selectedItem.sku || selectedItem.code)}
+        <div className="idp-title">
+          <h2>{tl(item.name)}</h2>
+          <p className="idp-sub">
+            {tx("auto.sku_92c9")} <span className="idp-mono">{tl(sku)}</span>
           </p>
         </div>
-      </div>
+      </header>
 
       {/* Content */}
-      <div className="inventory_detail_content">
-        <div className={`inventory_detail_hero ${selectedItem.imageUrl ? "has_image" : ""}`}>
-          {selectedItem.imageUrl && (
-            <div className="inventory_detail_image_wrap">
-              <img
-                src={selectedItem.imageUrl}
-                alt={selectedItem.name}
-                className="inventory_detail_image"
-              />
+      <div className="idp-body">
+        {/* Picture + Status */}
+        <div className={`idp-hero ${item.imageUrl ? "has-image" : ""}`}>
+          {item.imageUrl && (
+            <div className="idp-image">
+              <img src={item.imageUrl} alt={item.name} />
             </div>
           )}
 
-        {/* Status Section */}
-        <div className="inventory_detail_section inventory_detail_hero_side">
-          <div className="inventory_detail_section_header">
-            {tl(getStatusIcon(selectedItem.status))}
-            <h3 className="inventory_detail_section_title">{tx("auto.status_bae7")}</h3>
-          </div>
-          <div className="inventory_detail_section_content">
-            <div
-              className={`inventory_detail_status_badge ${getStatusClass(
-                selectedItem.status
-              )}`}
-            >
-              {tl(selectedItem.status)}
+          <Section
+            className={`idp-status-card ${status.cls}`}
+            icon={<StatusIcon size={16} />}
+            title={tx("auto.status_bae7")}
+          >
+            <span className={`idp-status ${status.cls}`}>
+              <span className="idp-status-dot" /> {tl(item.status)}
+            </span>
+            {item.status === "Low Stock" && <p className="idp-note">{tx("auto.stockLevelIsBelowThe_08b8")}</p>}
+            {item.status === "Out of Stock" && <p className="idp-note">{tx("auto.thisItemIsCurrentlyOut_ba04")}</p>}
+          </Section>
+        </div>
+
+        {/* QR code / barcode */}
+        <Section icon={<QrCode size={16} />} title={tl("QR code / Barcode")}>
+          {code ? (
+            <div className="idp-code">
+              <ItemCodeImage code={code} type={codeType} onTypeChange={setCodeType} />
+              <button type="button" className="idp-btn" onClick={() => setShowPrint(true)}>
+                <Printer size={15} /> {tl("Print label")}
+              </button>
+              <PrintLabelsModal open={showPrint} onClose={() => setShowPrint(false)} entries={[{ item, copies: 1 }]} />
             </div>
-            {selectedItem.status === "Low Stock" && (
-              <p className="inventory_detail_status_description">
-                {tx("auto.stockLevelIsBelowThe_08b8")}
-              </p>
-            )}
-            {selectedItem.status === "Out of Stock" && (
-              <p className="inventory_detail_status_description">
-                {tx("auto.thisItemIsCurrentlyOut_ba04")}
-              </p>
-            )}
-          </div>
-        </div>
-        </div>
+          ) : (
+            <div className="idp-code-empty">
+              <QrCode size={26} />
+              <p>{tl("This item has no QR code or barcode yet. Edit the item and tap Scan barcode or Make a code.")}</p>
+            </div>
+          )}
+        </Section>
 
         {/* Basic Information */}
-        <div className="inventory_detail_section">
-          <div className="inventory_detail_section_header">
-            <Package size={20} />
-            <h3 className="inventory_detail_section_title">{tx("auto.itemDetails_c209")}</h3>
-          </div>
-          <div className="inventory_detail_section_content">
-            <div className="inventory_detail_info_grid">
-              <div className="inventory_detail_info_item">
-                <div className="inventory_detail_info_label">
-                  <Hash size={16} />
-                  {tx("auto.sku_d591")}
-                </div>
-                <div className="inventory_detail_info_value">
-                  {tl(selectedItem.sku || selectedItem.code)}
-                </div>
-              </div>
-
-              <div className="inventory_detail_info_item">
-                <div className="inventory_detail_info_label">
-                  <Package size={16} />
-                  {tx("auto.category_a3c6")}
-                </div>
-                <div className="inventory_detail_info_value">
-                  {tl(selectedItem.category)}
-                  {selectedItem.subcategory && (
-                    <span className="inventory_detail_subcategory">
-                      {" "}
-                      • {tl(selectedItem.subcategory)}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              <div className="inventory_detail_info_item inventory_detail_suppliers">
-                <div className="inventory_detail_info_label">
-                  <User size={16} />
-                  {tl(suppliers.length > 1 ? tx("auto.suppliers_6f76") : tx("auto.supplier_55ed"))}
-                </div>
-                <div className="inventory_detail_supplier_list">
-                  {suppliers.length === 0 && (
-                    <div className="inventory_detail_info_value">N/A</div>
-                  )}
-                  {suppliers.map((entry, index) => (
-                    <div className="inventory_detail_supplier_card" key={`${entry.name}-${index}`}>
-                      <div className="inventory_detail_info_value">{tl(entry.name || tx("auto.unnamedSupplier_f697"))}</div>
-                      {entry.contact ? (
-                        <div className="inventory_detail_supplier_contact">{tl(entry.contact)}</div>
-                      ) : null}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="inventory_detail_info_item">
-                <div className="inventory_detail_info_label">
-                  <DollarSign size={16} />
-                  {tx("auto.unitPrice_1eea")}
-                </div>
-                <div className="inventory_detail_info_value">
-                  {tl(money(selectedItem.price || selectedItem.pricePerUnit))}
-                </div>
-              </div>
-
-              {selectedItem.color && (
-                <div className="inventory_detail_info_item">
-                  <div className="inventory_detail_info_label">
-                    <Palette size={16} />
-                    {tx("auto.color_1d0c")}
-                  </div>
-                  <div className="inventory_detail_info_value">
-                    {tl(selectedItem.color)}
-                  </div>
-                </div>
-              )}
+        <Section icon={<Package size={16} />} title={tx("auto.itemDetails_c209")}>
+          <div className="idp-facts">
+            <div className="idp-fact">
+              <span className="idp-label">
+                <Hash size={14} /> {tx("auto.sku_d591")}
+              </span>
+              <span className="idp-value idp-mono">{tl(sku)}</span>
             </div>
 
-            {selectedItem.description && (
-              <div className="inventory_detail_description">
-                <div className="inventory_detail_info_label">
-                  <FileText size={16} />
-                  {tx("auto.description_55f8")}
-                </div>
-                <div className="inventory_detail_info_value inventory_detail_description_text">
-                  {tl(selectedItem.description)}
-                </div>
+            <div className="idp-fact">
+              <span className="idp-label">
+                <Layers size={14} /> {tx("auto.category_a3c6")}
+              </span>
+              <span className="idp-value">
+                {tl(item.category)}
+                {item.subcategory && <span className="idp-muted"> • {tl(item.subcategory)}</span>}
+              </span>
+            </div>
+
+            <div className="idp-fact">
+              <span className="idp-label">
+                <DollarSign size={14} /> {tx("auto.unitPrice_1eea")}
+              </span>
+              <span className="idp-value">{tl(money(unitPrice))}</span>
+            </div>
+
+            {item.color && (
+              <div className="idp-fact">
+                <span className="idp-label">
+                  <Palette size={14} /> {tx("auto.color_1d0c")}
+                </span>
+                <span className="idp-value">{tl(item.color)}</span>
               </div>
             )}
+
+            <div className="idp-fact idp-fact-wide">
+              <span className="idp-label">
+                <User size={14} /> {tl(suppliers.length > 1 ? tx("auto.suppliers_6f76") : tx("auto.supplier_55ed"))}
+              </span>
+              {suppliers.length === 0 ? (
+                <span className="idp-value">N/A</span>
+              ) : (
+                <ul className="idp-suppliers">
+                  {suppliers.map((entry, index) => (
+                    <li key={`${entry.name}-${index}`}>
+                      <span className="idp-avatar">{(entry.name || "?").trim().charAt(0).toUpperCase()}</span>
+                      <div>
+                        <strong>{tl(entry.name || tx("auto.unnamedSupplier_f697"))}</strong>
+                        {entry.contact && (
+                          <span className="idp-contact">
+                            <Phone size={12} /> {tl(entry.contact)}
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
-        </div>
+
+          {item.description && (
+            <div className="idp-desc">
+              <span className="idp-label">
+                <FileText size={14} /> {tx("auto.description_55f8")}
+              </span>
+              <p>{tl(item.description)}</p>
+            </div>
+          )}
+        </Section>
 
         {/* Stock Information */}
-        <div className="inventory_detail_section">
-          <div className="inventory_detail_section_header">
-            <Package size={20} />
-            <h3 className="inventory_detail_section_title">
-              {tx("auto.stockInformation_ae08")}
-            </h3>
-          </div>
-          <div className="inventory_detail_section_content">
-            <div className="inventory_detail_stock_grid">
-              <div className="inventory_detail_stock_card">
-                <div className="inventory_detail_stock_value">
-                  {tl(selectedItem.quantity)}
-                </div>
-                <div className="inventory_detail_stock_label">
-                  {tx("auto.currentStock_3609")}
-                </div>
-                <div className="inventory_detail_stock_unit">
-                  {tl(selectedItem.unit)}
-                </div>
-              </div>
-
-              <div className="inventory_detail_stock_card">
-                <div className="inventory_detail_stock_value inventory_detail_reorder_value">
-                  {tl(selectedItem.reorderPoint || selectedItem.minStock)}
-                </div>
-                <div className="inventory_detail_stock_label">
-                  {tx("auto.reorderPoint_4f32")}
-                </div>
-                <div className="inventory_detail_stock_unit">
-                  {tl(selectedItem.unit)}
-                </div>
-              </div>
-
-              <div className="inventory_detail_stock_card">
-                <div className="inventory_detail_stock_value inventory_detail_total_value">
-                  {tl(money(totalValue))}
-                </div>
-                <div className="inventory_detail_stock_label">{tx("auto.totalValue_4949")}</div>
-                <div className="inventory_detail_stock_unit">
-                  {tl(selectedItem.quantity)} ×{" "}
-                  {tl(showDollars && usdToNgn
-                    ? formatForeign(
-                        selectedItem.price || selectedItem.pricePerUnit, usdToNgn, secCurrency)
-                    : formatCurrency(
-                        selectedItem.price || selectedItem.pricePerUnit
-                      ))}
-                </div>
-              </div>
+        <Section icon={<Boxes size={16} />} title={tx("auto.stockInformation_ae08")}>
+          <div className="idp-stats">
+            <div className="idp-stat">
+              <span className="idp-stat-icon"><Boxes size={16} /></span>
+              <strong className={`idp-stat-value ${status.cls}`}>{tl(qty)}</strong>
+              <span className="idp-stat-label">{tx("auto.currentStock_3609")}</span>
+              <span className="idp-stat-note">{tl(item.unit)}</span>
+            </div>
+            <div className="idp-stat">
+              <span className="idp-stat-icon warn"><RotateCcw size={16} /></span>
+              <strong className="idp-stat-value">{tl(reorder ?? 0)}</strong>
+              <span className="idp-stat-label">{tx("auto.reorderPoint_4f32")}</span>
+              <span className="idp-stat-note">{tl(item.unit)}</span>
+            </div>
+            <div className="idp-stat">
+              <span className="idp-stat-icon accent"><Wallet size={16} /></span>
+              <strong className="idp-stat-value accent">{tl(money(totalValue))}</strong>
+              <span className="idp-stat-label">{tx("auto.totalValue_4949")}</span>
+              <span className="idp-stat-note">
+                {tl(qty)} × {tl(money(unitPrice))}
+              </span>
             </div>
           </div>
-        </div>
+        </Section>
 
         {/* Timeline */}
-        <div className="inventory_detail_section">
-          <div className="inventory_detail_section_header">
-            <Calendar size={20} />
-            <h3 className="inventory_detail_section_title">{tx("auto.timeline_0185")}</h3>
-          </div>
-          <div className="inventory_detail_section_content">
-            <div className="inventory_detail_timeline">
-              <div className="inventory_detail_timeline_item">
-                <div className="inventory_detail_timeline_label">{tx("auto.created_accf")}</div>
-                <div className="inventory_detail_timeline_value">
-                  {tl(formatDate(selectedItem.createdAt))}
-                </div>
-              </div>
-              <div className="inventory_detail_timeline_separator"></div>
-              <div className="inventory_detail_timeline_item">
-                <div className="inventory_detail_timeline_label">
-                  {tx("auto.lastUpdated_66f3")}
-                </div>
-                <div className="inventory_detail_timeline_value">
-                  {tl(formatDate(selectedItem.updatedAt))}
-                </div>
-              </div>
+        <Section icon={<Calendar size={16} />} title={tx("auto.timeline_0185")}>
+          <div className="idp-timeline">
+            <div className="idp-tl-item">
+              <span className="idp-dot muted" />
+              <span className="idp-label">{tx("auto.created_accf")}</span>
+              <span className="idp-value">{tl(formatDate(item.createdAt))}</span>
+            </div>
+            <div className="idp-tl-line" />
+            <div className="idp-tl-item">
+              <span className="idp-dot" />
+              <span className="idp-label">{tx("auto.lastUpdated_66f3")}</span>
+              <span className="idp-value">{tl(formatDate(item.updatedAt))}</span>
             </div>
           </div>
-        </div>
+        </Section>
       </div>
     </div>
   );

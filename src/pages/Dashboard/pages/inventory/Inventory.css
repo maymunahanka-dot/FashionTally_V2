@@ -1116,3 +1116,168 @@
   .jkj > .inventory_controls { margin-bottom: 0; }
   .jkj:has(> .inventory_controls) { padding-bottom: 12px; }
 }
+
+/* ===== Select many: checkbox, bar, delete popup list ===== */
+.inventory_select_box {
+  /* shown on hover, or on every card once one is ticked */
+  display: flex;
+  opacity: 0;
+  width: 0;
+  margin-right: -1rem; /* take no room while hidden (cancels the gap) */
+  overflow: hidden;
+  transition: opacity 0.15s ease;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  cursor: pointer;
+}
+.inventory_select_box input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+}
+.inventory_card:hover .inventory_select_box,
+.inventory_card:focus-within .inventory_select_box,
+.inventory_grid_selecting .inventory_select_box {
+  opacity: 1;
+  width: 22px;
+  margin-right: 0;
+}
+/* phones, tablets and touch screens have no hover: always show */
+@media (hover: none), (max-width: 768px) {
+  .inventory_select_box {
+    opacity: 1;
+    width: 22px;
+    margin-right: 0;
+  }
+}
+.inventory_card.inventory_card_selected {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(22, 152, 141, 0.18);
+  background-color: rgba(22, 152, 141, 0.04);
+}
+
+.inventory_select_bar {
+  /* floating at the bottom centre of the screen */
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  z-index: 9000;
+  width: max-content;
+  max-width: calc(100vw - 180px); /* keep clear of the AI button on the right */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: var(--bg-primary);
+  border: 1px solid var(--primary-color);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  animation: inv-bar-in 0.15s ease;
+}
+@keyframes inv-bar-in {
+  from { opacity: 0; transform: translate(-50%, 8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.inventory_select_count {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--primary-color);
+}
+.inventory_select_link {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+.inventory_select_link:hover {
+  color: var(--text-primary);
+}
+.inventory_select_actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+.inventory_select_btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.inventory_select_btn:hover {
+  border-color: var(--primary-color);
+}
+.inventory_select_btn.danger {
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.35);
+}
+.inventory_select_btn.danger:hover {
+  background: rgba(220, 38, 38, 0.08);
+  border-color: #dc2626;
+}
+.inventory_select_btn.ghost {
+  padding: 8px;
+  color: var(--text-secondary);
+}
+
+.inventory_delete_list {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  list-style: none;
+  text-align: left;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  font-size: 13px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+.inventory_delete_list li {
+  padding: 3px 0;
+}
+.inventory_delete_list li::before {
+  content: "• ";
+  color: #dc2626;
+}
+.inventory_delete_error {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #dc2626;
+}
+
+@media (max-width: 600px) {
+  .inventory_select_bar {
+    width: calc(100vw - 24px);
+    max-width: none;
+    bottom: 88px; /* above the AI button */
+    gap: 8px 12px;
+    padding: 10px 12px;
+  }
+  .inventory_select_actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .inventory_select_btn:not(.ghost) {
+    flex: 1;
+    justify-content: center;
+  }
+}

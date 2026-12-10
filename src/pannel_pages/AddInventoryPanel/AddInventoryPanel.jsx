@@ -1,5 +1,8 @@
 import { useState, useEffect, useContext, useRef } from "react";
-import { Plus, Upload, X } from "lucide-react";
+import { Plus, ScanLine, Sparkles, Trash2, Upload, X } from "lucide-react";
+import CodeScanner from "../../components/CodeScanner/CodeScanner";
+import ItemCodeImage from "../../components/ItemCodeImage/ItemCodeImage";
+import { newItemCode } from "../../utils/itemCodes";
 import NewAuthContext from "../../contexts/NewAuthContext";
 import Input from "../../components/Input/Input";
 import Button from "../../components/button/Button";
@@ -12,11 +15,14 @@ import { t as tx } from "../../i18n";
 
 import { tl } from "../../i18n";
 
-const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => {
+const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess, initialBarcode = "" }) => {
   const { t: tx } = useTranslation();
   // Individual useState for each input field
   const [itemName, setItemName] = useState("");
   const [sku, setSku] = useState("");
+  // QR code / barcode value — separate from the SKU
+  const [barcode, setBarcode] = useState(initialBarcode);
+  const [showCodeScanner, setShowCodeScanner] = useState(false);
   const [category, setCategory] = useState("");
   const [subcategory, setSubcategory] = useState("");
   const [suppliers, setSuppliers] = useState([{ name: "", contact: "" }]);
@@ -77,6 +83,7 @@ const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => 
     if (isEditMode && selectedItem) {
       setItemName(selectedItem.name || "");
       setSku(selectedItem.sku || selectedItem.code || "");
+      setBarcode(selectedItem.barcode || "");
       setCategory(selectedItem.category || "");
       setSubcategory(selectedItem.subcategory || "");
       setSuppliers(
@@ -104,9 +111,10 @@ const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => 
       setRecordAsExpense(false); // Don't record as expense when editing
       setUpdateFinanceTransaction(true); // Default to true for editing
     } else {
-      // Reset form for new item
+      // Reset form for new item (keep a code that was just scanned)
       setItemName("");
       setSku("");
+      setBarcode(initialBarcode || "");
       setCategory("");
       setSubcategory("");
       setSuppliers([{ name: "", contact: "" }]);
@@ -123,7 +131,8 @@ const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => 
       setRecordAsExpense(false); // Default to false (commented out feature)
       setUpdateFinanceTransaction(true); // Not used for new items
     }
-  }, [isEditMode, selectedItem]);
+    setShowCodeScanner(false);
+  }, [isEditMode, selectedItem, initialBarcode]);
 
   useEffect(() => {
     if (priceTouched.current || !isEditMode || storedNaira == null) return;
@@ -238,6 +247,7 @@ const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => 
       const payload = {
         name: itemName.trim(),
         sku: sku.trim(),
+        barcode: barcode.trim(),
         category,
         subcategory: subcategory.trim() || "",
         suppliers: suppliers
@@ -289,7 +299,7 @@ const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => 
         return;
       }
 
-      setItemName(""); setSku(""); setCategory(""); setSubcategory("");
+      setItemName(""); setSku(""); setBarcode(""); setCategory(""); setSubcategory("");
       setSuppliers([{ name: "", contact: "" }]); setQuantity(""); setUnit(""); setPricePerUnit("");
       setMinStockAlert(""); setColor(""); setDescription("");
       setImageUrl(""); setImagePreview(null); setImageFile(null);
@@ -351,6 +361,75 @@ const AddInventoryPanel = ({ onClose, selectedItem, isEditMode, onSuccess }) => 
             variant="rounded"
             disabled={isSubmitting}
           />
+        </div>
+
+        {/* Barcode / QR code (separate from SKU): scan the one on the product, or make one */}
+        <div className="add_inv_form_group">
+          <Input
+            label={tl("Barcode / QR code (optional)")}
+            type="text"
+            placeholder={tl("Scan it, type it, or tap Make a code")}
+            value={barcode}
+            onChange={(e) => {
+              setBarcode(e.target.value);
+              clearError("barcode");
+            }}
+            error={errors.barcode}
+            variant="rounded"
+            disabled={isSubmitting}
+          />
+          <div className="add_inv_code_tools">
+            <button
+              type="button"
+              className={`add_inv_code_btn ${showCodeScanner ? "active" : ""}`}
+              onClick={() => setShowCodeScanner((v) => !v)}
+              disabled={isSubmitting}
+            >
+              <ScanLine size={15} /> {showCodeScanner ? tl("Close scanner") : tl("Scan barcode")}
+            </button>
+            <button
+              type="button"
+              className="add_inv_code_btn"
+              onClick={() => {
+                setBarcode(newItemCode());
+                clearError("barcode");
+                setShowCodeScanner(false);
+              }}
+              disabled={isSubmitting}
+            >
+              <Sparkles size={15} /> {tl("Make a code")}
+            </button>
+            {barcode.trim() && (
+              <button
+                type="button"
+                className="add_inv_code_btn danger"
+                onClick={() => setBarcode("")}
+                disabled={isSubmitting}
+              >
+                <Trash2 size={14} /> {tl("Remove")}
+              </button>
+            )}
+          </div>
+          {showCodeScanner && (
+            <div className="add_inv_code_scanner">
+              <CodeScanner
+                compact
+                autoStartCamera
+                onCode={(code) => {
+                  setBarcode(code);
+                  clearError("barcode");
+                  setShowCodeScanner(false);
+                }}
+              />
+            </div>
+          )}
+          {barcode.trim() ? (
+            <div className="add_inv_code_preview">
+              <ItemCodeImage code={barcode} />
+            </div>
+          ) : (
+            <p className="add_inv_code_hint">{tl("Scan the barcode already on the product, or make a code to print as a QR or barcode label.")}</p>
+          )}
         </div>
 
         {/* Category */}

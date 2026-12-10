@@ -14,7 +14,7 @@ import { FaArrowTrendUp } from "react-icons/fa6";
 import { TbUserStar } from "react-icons/tb";
 import { IoSettingsOutline } from "react-icons/io5";
 import { RiApps2AiLine } from "react-icons/ri";
-import { MdSupportAgent, MdOutlineConfirmationNumber } from "react-icons/md";
+import { MdSupportAgent, MdOutlineConfirmationNumber, MdQrCodeScanner } from "react-icons/md";
 import { openSupportTickets } from "../TicketingWidget/TicketingWidget";
 // FASHION REFAB (paused): uncomment to turn it back on
 // import { GiRolledCloth } from "react-icons/gi";
@@ -63,6 +63,12 @@ const Sidebar = () => {
       label: t("nav.inventory"),
       icon: <SiHackthebox className="sidebar-icon" />,
       path: "/dashboard/inventory",
+    },
+    {
+      id: "scan",
+      label: tl("Smart Scan"),
+      icon: <MdQrCodeScanner className="sidebar-icon" />,
+      path: "/dashboard/scan",
     },
     {
       id: "designs",

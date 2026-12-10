@@ -1,0 +1,80 @@
+.ftcode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.ftcode-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+}
+.ftcode-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ftcode-switch button.on {
+  background: var(--primary-color);
+  color: #fff;
+}
+.ftcode-switch button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.ftcode-bars {
+  width: 15px;
+  height: 11px;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 3px, currentColor 3px 4px, transparent 4px 6px);
+}
+
+/* Always black on white so it scans, also in dark mode */
+.ftcode-img {
+  background: #fff;
+  color: #000;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 14px 18px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.ftcode-svg svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ftcode-img.qr .ftcode-svg {
+  width: 150px;
+  height: 150px;
+}
+.ftcode-img.barcode .ftcode-svg {
+  width: 240px;
+  height: 80px;
+}
+.ftcode-loading {
+  background: #f3f4f6;
+  border-radius: 6px;
+}
+.ftcode-text {
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  word-break: break-all;
+  text-align: center;
+}

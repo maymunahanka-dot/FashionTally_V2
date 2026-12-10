@@ -1,0 +1,116 @@
+.cfd-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000; /* above slide-in panels */
+  background: rgba(10, 20, 18, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: cfd-fade 0.15s ease;
+}
+@keyframes cfd-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.cfd {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  background: var(--bg-card, #fff);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  padding: 24px 22px 18px;
+  text-align: center;
+  animation: cfd-pop 0.18s ease;
+}
+@keyframes cfd-pop {
+  from { transform: translateY(8px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.cfd-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cfd-close:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+.cfd-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(22, 152, 141, 0.12);
+  color: var(--primary-color);
+}
+.cfd-icon.danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+.cfd h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+.cfd-msg {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.cfd-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.cfd-btn {
+  flex: 1;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cfd-btn:hover:not(:disabled) {
+  border-color: var(--text-secondary);
+}
+.cfd-btn.danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #fff;
+}
+.cfd-btn.danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+.cfd-btn.primary {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: #fff;
+}
+.cfd-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

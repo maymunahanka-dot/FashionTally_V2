@@ -690,3 +690,17 @@ body.dark-theme .sidebar-download-btn {
     font-size: 10px;
   }
 }
+
+/* iPhone: Safari's search bar floats over the bottom of the page and the screen height does
+   not leave room for it. Keep the last buttons above it; the menu scrolls if it is too tall. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 768px) {
+    .sidebar {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .sidebar-settings {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+}

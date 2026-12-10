@@ -6,6 +6,7 @@ import { AdminPermissionGate } from "../../components/AdminPermissionGate/AdminP
 import DashboardOverview from "./pages/dashboardOverview/DashboardOverview";
 import ClientsManagement from "./pages/clientManagment/ClientsManagement";
 import Inventory from "./pages/inventory/Inventory";
+import ScanLabels from "./pages/scanLabels/ScanLabels";
 import Designs from "./pages/design/Designs";
 import OrderManagement from "./pages/ordermanagment/OrderManagement";
 import Invoice from "./pages/invoice/Invoice";
@@ -78,6 +79,14 @@ export const Dashboard = () => {
             element={
               <AdminPermissionGate requiredFeature="Inventory Tool">
                 <Inventory />
+              </AdminPermissionGate>
+            }
+          />
+          <Route
+            path="scan"
+            element={
+              <AdminPermissionGate requiredFeature="Inventory Tool">
+                <ScanLabels />
               </AdminPermissionGate>
             }
           />

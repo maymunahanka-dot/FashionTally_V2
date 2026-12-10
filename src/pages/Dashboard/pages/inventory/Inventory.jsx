@@ -8,7 +8,12 @@ import {
   Trash2,
   AlertTriangle,
   ArrowUpDown,
+  Printer,
+  X,
 } from "lucide-react";
+import { createPortal } from "react-dom";
+import ConfirmDialog from "../../../../components/ConfirmDialog/ConfirmDialog";
+import PrintLabelsModal from "../../../../components/PrintLabelsModal/PrintLabelsModal";
 import ImportWizard from "../../../../components/BulkImport/ImportWizard";
 import NewAuthContext from "../../../../contexts/NewAuthContext";
 import SlideInMenu from "../../../../components/SlideInMenu/SlideInMenu";
@@ -227,25 +232,61 @@ const Inventory = () => {
     setShowAddInventory(true);
   };
 
-  const handleDeleteItem = async (itemId) => {
+  // ── Select many: print codes or delete ──
+  const [selectedIds, setSelectedIds] = useState({}); // id -> true
+  const [pendingDelete, setPendingDelete] = useState(null); // [items] waiting for the OK
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
+  const [showPrintCodes, setShowPrintCodes] = useState(false);
+
+  const selectedItems = inventory.filter((i) => selectedIds[i.id]);
+  const toggleSelect = (id) =>
+    setSelectedIds((s) => {
+      const n = { ...s };
+      if (n[id]) delete n[id];
+      else n[id] = true;
+      return n;
+    });
+  const clearSelection = () => setSelectedIds({});
+
+  // ask first (popup), then delete
+  const handleDeleteItem = (itemId) => {
     if (!user?.email) return;
-    if (window.confirm(tx("auto.areYouSureYouWant_97a6"))) {
+    const item = inventory.find((i) => i.id === itemId);
+    if (item) {
+      setDeleteError("");
+      setPendingDelete([item]);
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete?.length || deleting) return;
+    setDeleting(true);
+    setDeleteError("");
+    const token = localStorage.getItem("authToken");
+    const failed = [];
+    for (const item of pendingDelete) {
       try {
-        const token = localStorage.getItem("authToken");
         const res = await fetch(
-          `${import.meta.env.VITE_BACKEND_URL}/api/inventory/delete/${itemId}`,
+          `${import.meta.env.VITE_BACKEND_URL}/api/inventory/delete/${item.id}`,
           { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }
         );
-        const data = await res.json();
-        if (data.success) {
-          fetchInventory();
-        } else {
-          alert(tx("auto.failedToDeleteItemPlease_7c9d"));
-        }
+        const data = await res.json().catch(() => ({}));
+        if (!data.success) failed.push(item);
       } catch (error) {
         console.error("Error deleting item:", error);
-        alert(tx("auto.failedToDeleteItemPlease_7c9d"));
+        failed.push(item);
       }
+    }
+    setDeleting(false);
+    const gone = new Set(pendingDelete.filter((i) => !failed.includes(i)).map((i) => i.id));
+    setSelectedIds((s) => Object.fromEntries(Object.entries(s).filter(([id]) => !gone.has(id))));
+    fetchInventory();
+    if (failed.length) {
+      setPendingDelete(failed);
+      setDeleteError(`${failed.length} ${tl("item(s) could not be deleted. Try again.")}`);
+    } else {
+      setPendingDelete(null);
     }
   };
 
@@ -618,15 +659,65 @@ const Inventory = () => {
         ))}
       </div>
 
-      {/* Inventory Grid */}
-      <div className="inventory_grid">
+      {/* Selection bar: shows when items are ticked */}
+      {/* drawn on <body> so it always floats on screen (also on mobile) */}
+      {selectedItems.length > 0 && createPortal(
+        <div className="inventory_select_bar">
+          <span className="inventory_select_count">
+            {selectedItems.length} {tl("selected")}
+          </span>
+          <button
+            type="button"
+            className="inventory_select_link"
+            onClick={() =>
+              setSelectedIds((s) => {
+                const n = { ...s };
+                filteredInventory.forEach((i) => (n[i.id] = true));
+                return n;
+              })
+            }
+          >
+            {tl("Select all")} ({filteredInventory.length})
+          </button>
+          <div className="inventory_select_actions">
+            <button type="button" className="inventory_select_btn" onClick={() => setShowPrintCodes(true)}>
+              <Printer size={15} /> {tl("Print codes")}
+            </button>
+            <button
+              type="button"
+              className="inventory_select_btn danger"
+              onClick={() => {
+                setDeleteError("");
+                setPendingDelete(selectedItems);
+              }}
+            >
+              <Trash2 size={15} /> {tl("Delete")}
+            </button>
+            <button type="button" className="inventory_select_btn ghost" onClick={clearSelection} aria-label={tl("Clear selection")}>
+              <X size={16} />
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Inventory Grid (checkboxes show on hover, or on all cards once one is ticked) */}
+      <div className={`inventory_grid ${selectedItems.length ? "inventory_grid_selecting" : ""}`}>
         {filteredInventory.map((item) => (
-          <div key={item.id} className="inventory_card">
+          <div key={item.id} className={`inventory_card ${selectedIds[item.id] ? "inventory_card_selected" : ""}`}>
             <div
               className="inventory_header_section"
               onClick={() => handleShowItemDetail(item)}
               style={{ cursor: "pointer" }}
             >
+              <label className="inventory_select_box" onClick={(e) => e.stopPropagation()} title={tl("Select")}>
+                <input
+                  type="checkbox"
+                  checked={!!selectedIds[item.id]}
+                  onChange={() => toggleSelect(item.id)}
+                  aria-label={`${tl("Select")} ${item.name}`}
+                />
+              </label>
               <div className="inventory_image">
                 <span className="inventory_image_icon">{tl(item.icon)}</span>
               </div>
@@ -720,6 +811,42 @@ const Inventory = () => {
           </div>
         ))}
       </div>
+
+      {/* Print QR codes / barcodes for the ticked items */}
+      <PrintLabelsModal
+        open={showPrintCodes}
+        onClose={() => setShowPrintCodes(false)}
+        entries={selectedItems.map((item) => ({ item: { ...item, price: item.price ?? item.pricePerUnit }, copies: 1 }))}
+        onCodesMade={(list) => {
+          const byId = Object.fromEntries(list.map((x) => [x.id, x.barcode]));
+          setInventory((inv) => inv.map((i) => (byId[i.id] ? { ...i, barcode: byId[i.id] } : i)));
+        }}
+      />
+
+      {/* Delete: always ask first */}
+      <ConfirmDialog
+        open={!!pendingDelete}
+        busy={deleting}
+        title={
+          pendingDelete?.length === 1
+            ? `${tl("Delete")} "${pendingDelete[0].name}"?`
+            : `${tl("Delete")} ${pendingDelete?.length || 0} ${tl("items")}?`
+        }
+        message={tl("This removes them from your inventory for good. It cannot be undone.")}
+        confirmLabel={pendingDelete?.length > 1 ? `Delete ${pendingDelete.length} items` : "Delete"}
+        onCancel={() => !deleting && setPendingDelete(null)}
+        onConfirm={confirmDelete}
+      >
+        {pendingDelete?.length > 1 && (
+          <ul className="inventory_delete_list">
+            {pendingDelete.slice(0, 6).map((i) => (
+              <li key={i.id}>{i.name}</li>
+            ))}
+            {pendingDelete.length > 6 && <li>+ {pendingDelete.length - 6} {tl("more")}</li>}
+          </ul>
+        )}
+        {deleteError && <p className="inventory_delete_error">{deleteError}</p>}
+      </ConfirmDialog>
 
       {filteredInventory.length === 0 && !loading && (
         <div className="inventory_no_items">

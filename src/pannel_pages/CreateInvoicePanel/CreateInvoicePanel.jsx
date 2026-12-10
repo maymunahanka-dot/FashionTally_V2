@@ -153,6 +153,25 @@ const CreateInvoicePanel = ({ onClose, selectedInvoice, isEditMode, onSuccess, i
     pricesTouched.current = false;
   }, [isEditMode, selectedInvoice]);
 
+  // New invoice started from somewhere else (e.g. a scanned item): fill the lines.
+  // prefillItems prices are in Naira; show them in the display currency.
+  useEffect(() => {
+    if (isEditMode || !selectedInvoice?.prefillItems?.length || pricesTouched.current) return;
+    const rate = currency !== "NGN" && usdToNgn ? usdToNgn : null;
+    setItems(
+      selectedInvoice.prefillItems.map((line, index) => ({
+        id: Date.now() + index,
+        itemType: line.inventoryItemId ? "Item" : "Service",
+        category: line.category || "Labor",
+        description: line.description || line.inventoryItemName || "",
+        quantity: line.quantity ?? 1,
+        price: rate ? Number(((Number(line.price) || 0) / rate).toFixed(2)) : Number(line.price) || 0,
+        inventoryItemId: line.inventoryItemId || "",
+        inventoryItemName: line.inventoryItemName || "",
+      }))
+    );
+  }, [isEditMode, selectedInvoice, currency, usdToNgn]);
+
   useEffect(() => {
     if (pricesTouched.current || !isEditMode || !selectedInvoice?.items || currency === "NGN" || !usdToNgn) return;
     setItems(
