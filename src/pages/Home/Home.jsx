@@ -632,7 +632,7 @@ const Home = () => {
         </p>
         <IntroTitle
           className="lx-hero-title lx-hero-title-long"
-          lines={["Smart Business Management", "for Fashion Entrepreneurs."]}
+          lines={["Your fashion business", "deserves better management."]}
         />
         <p className="lx-hero-sub lx-fade" style={{ animationDelay: "0.75s" }}>
           {tx("auto.clientsMeasurementsOrdersInvoice_8e6e")}
