@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Html5Qrcode, Html5QrcodeSupportedFormats as F } from "html5-qrcode";
+import { Html5Qrcode, Html5QrcodeScannerState, Html5QrcodeSupportedFormats as F } from "html5-qrcode";
 import { Camera, CameraOff, ImageUp, ScanLine } from "lucide-react";
 import { tl } from "../../i18n";
 import { ensureFastDetector } from "./fastDetector";
@@ -17,6 +17,25 @@ const rememberCamera = (on) => {
   }
 };
 
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const RETRY_WAITS = [0, 400, 900, 1500]; // the camera is often still busy for a moment
+
+// Only one scanner can hold the camera. Each start waits for the last one to let go.
+let cameraFree = Promise.resolve();
+const releaseCamera = (s) => {
+  if (!s) return cameraFree;
+  const off = (async () => {
+    try {
+      if (s.getState() !== Html5QrcodeScannerState.NOT_STARTED) await s.stop();
+      s.clear();
+    } catch {
+      /* already stopped, or the page was left */
+    }
+  })();
+  cameraFree = Promise.race([Promise.all([cameraFree, off]), wait(2000)]);
+  return cameraFree;
+};
+
 /**
  * Reads a QR code or barcode three ways:
  *  1. the camera (laptop or phone browser)
@@ -28,6 +47,7 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
   const regionId = `ftscan-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const scanner = useRef(null);
   const busy = useRef(false); // start/stop in progress
+  const mounted = useRef(true);
   const lastHit = useRef({ text: "", at: 0 });
   const onCodeRef = useRef(onCode);
   useEffect(() => {
@@ -35,6 +55,7 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
   }, [onCode]);
 
   const [cameraOn, setCameraOn] = useState(false);
+  const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
   const [typed, setTyped] = useState("");
   const inputRef = useRef(null);
@@ -65,42 +86,74 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
   const startCamera = async () => {
     if (busy.current || cameraOn) return;
     busy.current = true;
+    setStarting(true);
     setError("");
     try {
       await ensureFastDetector(); // must be ready before the scanner is made
-      await getScanner().start(
-        { facingMode: "environment" },
-        {
-          fps: 25, // try more frames per second
-          disableFlip: true, // don't also try a mirrored picture (labels are never mirrored)
-          // sharper picture reads small barcodes faster; keep autofocus on
-          videoConstraints: {
-            facingMode: "environment",
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-            advanced: [{ focusMode: "continuous" }],
-          },
-          qrbox: (w, h) => {
-            const size = Math.floor(Math.min(w, h) * 0.85);
-            return { width: Math.min(w - 10, Math.floor(size * 1.5)), height: Math.max(90, Math.floor(size * 0.8)) };
-          },
+      const options = {
+        fps: 25, // try more frames per second
+        disableFlip: true, // don't also try a mirrored picture (labels are never mirrored)
+        qrbox: (w, h) => {
+          const size = Math.floor(Math.min(w, h) * 0.85);
+          return { width: Math.min(w - 10, Math.floor(size * 1.5)), height: Math.max(90, Math.floor(size * 0.8)) };
         },
-        (text) => emit(text),
-        () => {}
-      );
+      };
+      for (let attempt = 0; ; attempt++) {
+        await wait(RETRY_WAITS[attempt]);
+        await cameraFree;
+        if (!mounted.current) return;
+        const s = getScanner();
+        try {
+          await s.start(
+            { facingMode: "environment" },
+            {
+              ...options,
+              // sharper picture reads small barcodes faster; keep autofocus on.
+              // Some cameras refuse this, so later tries ask for any picture.
+              videoConstraints:
+                attempt < 2
+                  ? {
+                      facingMode: "environment",
+                      width: { ideal: 1280 },
+                      height: { ideal: 720 },
+                      advanced: [{ focusMode: "continuous" }],
+                    }
+                  : { facingMode: "environment" },
+            },
+            (text) => emit(text),
+            () => {}
+          );
+          if (!mounted.current) {
+            releaseCamera(s); // the page was left while the camera was starting
+            return;
+          }
+          break;
+        } catch (e) {
+          if (scanner.current === s) scanner.current = null;
+          releaseCamera(s);
+          const msg = String(e?.message || e || "");
+          const final = /permission|notallowed|notfound|no camera|requested device|not supported/i.test(msg);
+          if (final || attempt >= RETRY_WAITS.length - 1 || !mounted.current) throw e;
+        }
+      }
       setCameraOn(true);
       rememberCamera(true);
     } catch (e) {
+      if (!mounted.current) return;
       const msg = String(e?.message || e || "");
+      console.warn("[scanner] camera did not start:", msg);
       setError(
         /permission|notallowed/i.test(msg)
           ? tl("Camera access was blocked. Allow the camera in your browser settings, or use a scanner or photo below.")
           : /notfound|no camera|requested device/i.test(msg)
             ? tl("No camera found. Use a barcode scanner, type the code, or upload a photo.")
-            : tl("Could not start the camera.")
+            : /notreadable|in use|could not start video|aborterror|trackstart/i.test(msg)
+              ? tl("The camera is busy. Close other apps or tabs using it, then try again.")
+              : tl("Could not start the camera.")
       );
     } finally {
       busy.current = false;
+      setStarting(false);
     }
   };
 
@@ -108,10 +161,7 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
     if (busy.current) return;
     busy.current = true;
     try {
-      if (scanner.current?.isScanning) await scanner.current.stop();
-      scanner.current?.clear();
-    } catch {
-      /* already stopped */
+      await releaseCamera(scanner.current);
     } finally {
       setCameraOn(false);
       busy.current = false;
@@ -123,6 +173,7 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
   };
 
   useEffect(() => {
+    mounted.current = true;
     ensureFastDetector(); // start loading the fast reader at once
     let remembered = false;
     try {
@@ -136,7 +187,8 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
       if (startTimer) clearTimeout(startTimer);
       const s = scanner.current;
       scanner.current = null;
-      if (s?.isScanning) s.stop().then(() => s.clear()).catch(() => {});
+      mounted.current = false;
+      if (s) releaseCamera(s);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -184,11 +236,11 @@ export default function CodeScanner({ onCode, autoStartCamera = false, compact =
             <CameraOff size={16} /> {tl("Stop camera")}
           </button>
         ) : (
-          <button type="button" className="ftscan-btn primary" onClick={startCamera}>
-            <Camera size={16} /> {tl("Start camera")}
+          <button type="button" className="ftscan-btn primary" onClick={startCamera} disabled={starting}>
+            <Camera size={16} /> {starting ? tl("Starting camera...") : tl("Start camera")}
           </button>
         )}
-        <button type="button" className="ftscan-btn" onClick={() => fileRef.current?.click()}>
+        <button type="button" className="ftscan-btn" disabled={starting} onClick={() => fileRef.current?.click()}>
           <ImageUp size={16} /> {tl("Scan from photo")}
         </button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => fromPhoto(e.target.files?.[0])} />
