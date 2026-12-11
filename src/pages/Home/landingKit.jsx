@@ -297,7 +297,6 @@ export function LandingFooter({ onHome = false }) {
             <a href="/privacy-policy">{tx("auto.privacyPolicy_9db1")}</a>
             <a href="/terms-of-service">{tx("auto.termsOfService_0c8a")}</a>
             <a href="/cookie-policy">{tx("auto.cookiePolicy_e6e1")}</a>
-            <a href="/delete-account">{tl("Delete account")}</a>
           </div>
         </div>
       </div>

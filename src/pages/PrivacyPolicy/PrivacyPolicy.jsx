@@ -1,4 +1,6 @@
+import { Trash2 } from "lucide-react";
 import LegalPage from "../Home/LegalPage.jsx";
+import { tl } from "../../i18n";
 
 const policyData = {
   title: "Privacy Policy for Fashion Tally",
@@ -124,7 +126,13 @@ const PrivacyPolicy = () => (
     lastUpdated={policyData.lastUpdated}
     intro="We are committed to protecting your personal information and being transparent about how we use it."
     sections={policyData.sections}
-  />
+  >
+    <div style={{ margin: "8px 0 24px" }}>
+      <a className="lx-btn lx-btn-light lx-btn-sm" href="/delete-account">
+        <Trash2 size={15} /> {tl("Delete account")}
+      </a>
+    </div>
+  </LegalPage>
 );
 
 export default PrivacyPolicy;
