@@ -46,13 +46,19 @@ const esc = (s) =>
 
 export const formatNaira = (n) => `₦${Number(n || 0).toLocaleString("en-NG", { maximumFractionDigits: 2 })}`;
 
+const r2 = (n) => Math.round(n * 100) / 100;
+
 /** One label's inner HTML */
-async function labelHtml(item, { type, showPrice, showName, showSku, showCode = true }) {
+async function labelHtml(item, { type, showPrice, showName, showSku, showCode = true, logo = "" }) {
   const svg = await codeSvg(item.barcode, type);
+  const logoImg = logo ? `<img class="logo" alt="" src="${esc(logo)}">` : "";
+  const qr = type !== "barcode";
   return `
     <div class="lbl ${type}">
+      ${qr ? "" : logoImg}
       <div class="code">${svg}</div>
       <div class="txt">
+        ${qr ? logoImg : ""}
         ${showName ? `<div class="nm">${esc(item.name)}</div>` : ""}
         ${showCode ? `<div class="cd">${esc(item.barcode)}</div>` : ""}
         ${showSku && item.sku ? `<div class="cd">SKU ${esc(item.sku)}</div>` : ""}
@@ -64,11 +70,11 @@ async function labelHtml(item, { type, showPrice, showName, showSku, showCode = 
 /**
  * Builds the printable page. `entries` = [{ item, copies }]
  */
-export async function buildLabelsDocument(entries, { layout = "a4_24", type = "qr", showPrice = true, showName = true, showSku = false, showCode = true } = {}) {
+export async function buildLabelsDocument(entries, { layout = "a4_24", type = "qr", showPrice = true, showName = true, showSku = false, showCode = true, logo = "" } = {}) {
   const L = LABEL_LAYOUTS[layout] || LABEL_LAYOUTS.a4_24;
   const labels = [];
   for (const { item, copies } of entries) {
-    const html = await labelHtml(item, { type, showPrice, showName, showSku, showCode });
+    const html = await labelHtml(item, { type, showPrice, showName, showSku, showCode, logo });
     for (let i = 0; i < Math.max(1, Number(copies) || 1); i++) labels.push(html);
   }
 
@@ -83,6 +89,9 @@ export async function buildLabelsDocument(entries, { layout = "a4_24", type = "q
       ${L.sheet ? "" : "page-break-after: always; break-after: page;"} }
     .lbl:last-child { page-break-after: auto; break-after: auto; }
     .code { flex: 0 0 auto; ${qr ? `width: ${Math.min(L.h - 3, L.w * 0.45)}mm; height: ${Math.min(L.h - 3, L.w * 0.45)}mm;` : `width: 100%; height: ${L.h * 0.42}mm;`} }
+    ${logo && !qr ? ".code { flex-shrink: 1; min-height: 6mm; }" : ""}
+    .logo { display: block; width: 100%; height: ${r2(L.h * (qr ? 0.26 : 0.22))}mm; object-fit: contain;
+      ${qr ? "object-position: left center; margin-bottom: 0.8mm;" : "flex: 0 1 auto; min-height: 0;"} }
     .code svg { width: 100%; height: 100%; display: block; }
     .txt { min-width: 0; flex: 1; ${qr ? "" : "text-align: center;"} line-height: 1.15; }
     .nm { font-size: ${L.h < 28 ? 7 : 8.5}pt; font-weight: bold; overflow: hidden; display: -webkit-box; -webkit-line-clamp: ${qr ? 2 : 1}; -webkit-box-orient: vertical; }
@@ -104,6 +113,7 @@ export async function printLabels(entries, options) {
   doc.write(html);
   doc.close();
   await new Promise((r) => setTimeout(r, 300));
+  await Promise.all([...doc.images].map((im) => im.decode().catch(() => {}))); // the logo
   frame.contentWindow.focus();
   frame.contentWindow.print();
   setTimeout(() => frame.remove(), 60000);
@@ -113,7 +123,7 @@ export async function printLabels(entries, options) {
  * One label as a PNG picture — to send to a label printer's own app (Niimbot, Xprinter…).
  * Drawn at 8 px per mm (about 200 dpi).
  */
-export async function labelPng(item, { layout = "roll_50x25", type = "qr", showPrice = true, showName = true, showSku = false, showCode = true } = {}) {
+export async function labelPng(item, { layout = "roll_50x25", type = "qr", showPrice = true, showName = true, showSku = false, showCode = true, logo = "" } = {}) {
   const L = LABEL_LAYOUTS[layout] || LABEL_LAYOUTS.roll_50x25;
   const px = 8;
   const W = Math.round(L.w * px);
@@ -134,11 +144,13 @@ export async function labelPng(item, { layout = "roll_50x25", type = "qr", showP
     await QRCode.toCanvas(codeCanvas, normalizeCode(item.barcode), { margin: 0, width: 400, errorCorrectionLevel: "M" });
   }
 
+  // a full barcode label (four lines) writes a little smaller, so everything fits under the bars
+  const tight = type === "barcode" && showName && showCode && showPrice && showSku && item.sku ? 0.85 : 1;
   const lines = [];
-  if (showName) lines.push({ t: item.name || "", f: `bold ${Math.round(H * 0.13)}px Arial` });
-  if (showCode) lines.push({ t: normalizeCode(item.barcode), f: `${Math.round(H * 0.1)}px "Courier New", monospace` });
-  if (showSku && item.sku) lines.push({ t: `SKU ${item.sku}`, f: `${Math.round(H * 0.1)}px Arial` });
-  if (showPrice) lines.push({ t: formatNaira(item.price), f: `bold ${Math.round(H * 0.15)}px Arial` });
+  if (showName) lines.push({ t: item.name || "", f: `bold ${Math.round(tight * H * 0.13)}px Arial` });
+  if (showCode) lines.push({ t: normalizeCode(item.barcode), f: `${Math.round(tight * H * 0.1)}px "Courier New", monospace` });
+  if (showSku && item.sku) lines.push({ t: `SKU ${item.sku}`, f: `${Math.round(tight * H * 0.1)}px Arial` });
+  if (showPrice) lines.push({ t: formatNaira(item.price), f: `bold ${Math.round(tight * H * 0.15)}px Arial` });
 
   const fit = (text, font, maxW) => {
     g.font = font;
@@ -147,14 +159,37 @@ export async function labelPng(item, { layout = "roll_50x25", type = "qr", showP
     return s === text ? s : `${s}…`;
   };
 
+  let logoPic = null;
+  if (logo) {
+    logoPic = new Image();
+    logoPic.src = logo;
+    await logoPic.decode().catch(() => (logoPic = null));
+  }
+  const gap = 0.8 * px;
+  /** the logo inside a box, keeping its shape */
+  const drawLogo = (x, y, w, h, centered) => {
+    const iw = logoPic.naturalWidth || 400;
+    const ih = logoPic.naturalHeight || 400;
+    const k = Math.min(w / iw, h / ih);
+    g.drawImage(logoPic, centered ? x + (w - iw * k) / 2 : x, y + (h - ih * k) / 2, iw * k, ih * k);
+  };
+
   if (type === "barcode") {
-    const codeH = H * 0.45;
-    g.drawImage(codeCanvas, pad, pad, W - pad * 2, codeH);
-    let y = pad + codeH + H * 0.13;
+    const edge = 1.5 * px;
+    const textH = H * (0.15 * tight * lines.length + 0.01);
+    // the bars keep at least 6 mm (5 when full) so they scan well; the logo gets what is left
+    const minBars = (tight < 1 ? 5 : 6) * px;
+    const logoH = logoPic ? Math.min(H * 0.22, H - edge * 2 - textH - minBars - gap) : 0;
+    const hasLogo = logoH >= 2.5 * px;
+    const codeTop = hasLogo ? edge + logoH + gap : edge;
+    const codeH = Math.max(minBars, Math.min(H * 0.45, H - codeTop - textH - edge));
+    if (hasLogo) drawLogo(pad, edge, W - pad * 2, logoH, true);
+    g.drawImage(codeCanvas, pad, codeTop, W - pad * 2, codeH);
+    let y = codeTop + codeH + H * 0.13 * tight;
     g.textAlign = "center";
     for (const l of lines) {
       g.fillText(fit(l.t, l.f, W - pad * 2), W / 2, y);
-      y += H * 0.15;
+      y += H * 0.15 * tight;
     }
   } else {
     const size = Math.min(H - pad * 2, W * 0.45);
@@ -162,6 +197,12 @@ export async function labelPng(item, { layout = "roll_50x25", type = "qr", showP
     const x = pad * 2 + size;
     const maxW = W - x - pad;
     let y = H / 2 - ((lines.length - 1) * H * 0.17) / 2 + H * 0.05;
+    const logoH = logoPic ? Math.min(H * 0.26, H - 3 * px - lines.length * H * 0.17 - gap) : 0;
+    if (logoH >= 2.5 * px) {
+      y += (logoH + gap) / 2;
+      const logoTop = lines.length ? y - H * 0.12 - gap - logoH : (H - logoH) / 2;
+      drawLogo(x, logoTop, maxW, logoH, false);
+    }
     g.textAlign = "left";
     for (const l of lines) {
       g.fillText(fit(l.t, l.f, maxW), x, y);

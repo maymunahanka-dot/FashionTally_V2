@@ -4,6 +4,7 @@ import NewAuthContext from "../../contexts/NewAuthContext";
 import { getEffectiveUserEmail } from "../../utils/teamUtils";
 import html2canvas from "html2canvas";
 import jsPDF from "jspdf";
+import InvoicePoweredBy from "../../components/InvoicePoweredBy";
 import { createRoot } from "react-dom/client";
 import { MoneyAmount } from "../../components/MoneyAmount/MoneyAmount";
 import "./InvoiceViewPanel.css";
@@ -727,6 +728,7 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
             </div>
           )}
         </div>
+        <InvoicePoweredBy />
       </div>
     );
   };
@@ -825,11 +827,14 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
         });
 
         const imgProperties = pdf.getImageProperties(dataCanvas);
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight =
-          (imgProperties.height * pdfWidth) / imgProperties.width;
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        // a long invoice is made smaller to fit the page, so its bottom is never cut off
+        const ratio = Math.min(pageWidth / imgProperties.width, pageHeight / imgProperties.height);
+        const pdfWidth = imgProperties.width * ratio;
+        const pdfHeight = imgProperties.height * ratio;
 
-        pdf.addImage(dataCanvas, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        pdf.addImage(dataCanvas, "JPEG", (pageWidth - pdfWidth) / 2, 0, pdfWidth, pdfHeight);
         // Downloads on computers and Android; Share sheet (or a button to tap) on iPhone
         const ready = await savePdf(pdf, `invoice-${invoiceData.id}.pdf`);
         if (ready) {
@@ -1073,7 +1078,7 @@ const InvoiceViewPanel = ({ onClose, invoice }) => {
         {/* Footer */}
         <div className="inv_l_footer">
           <p className="inv_l_powered_by">
-            {tx("auto.poweredBy_6897")}{" "}<span className="inv_l_brand">Fashion Tally</span>
+            {tx("auto.poweredBy_6897")}{" "}<span className="inv_l_brand">FashionTally</span>
           </p>
         </div>
       </div>

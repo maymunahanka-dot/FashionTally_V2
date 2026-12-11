@@ -8,14 +8,15 @@ import { t as tx } from "../../i18n";
 
 import { tl } from "../../i18n";
 
+/** iPhone browsers have no Notification on normal websites: reading it there crashes the page */
+const getPermission = () => ("Notification" in window ? Notification.permission : "unsupported");
+
 const NotificationPanel = ({ onClose }) => {
   const { t: tx } = useTranslation();
-  const [permissionState, setPermissionState] = useState(
-    "Notification" in window ? Notification.permission : "unsupported"
-  );
+  const [permissionState, setPermissionState] = useState(getPermission);
   const [deviceEnabled, setDeviceEnabled] = useState(() => {
     const token = localStorage.getItem("fcmDeviceToken");
-    return !!(token && "Notification" in window && Notification.permission === "granted");
+    return !!(token && getPermission() === "granted");
   });
   const [loading, setLoading]     = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
@@ -23,12 +24,12 @@ const NotificationPanel = ({ onClose }) => {
   // Sync on open
   useEffect(() => {
     const token = localStorage.getItem("fcmDeviceToken");
-    if (token && Notification.permission === "granted") {
+    if (token && getPermission() === "granted") {
       setDeviceEnabled(true);
     } else {
       setDeviceEnabled(false);
     }
-    if (Notification.permission === "denied") {
+    if (getPermission() === "denied") {
       setStatusMsg("Notifications are blocked. Click the lock icon in the address bar → Notifications → Allow.");
     }
   }, []);
@@ -43,14 +44,14 @@ const NotificationPanel = ({ onClose }) => {
       setLoading(true);
       setStatusMsg("Requesting permission...");
       const token = await requestAndRegisterToken();
-      setPermissionState(Notification.permission);
+      setPermissionState(getPermission());
       if (token) {
         setDeviceEnabled(true);
         setStatusMsg("Push notifications enabled for this device.");
       } else {
         setDeviceEnabled(false);
         setStatusMsg(
-          Notification.permission === "denied"
+          getPermission() === "denied"
             ? "Permission denied. Allow notifications in your browser settings."
             : "Could not enable notifications. Please try again."
         );
@@ -160,6 +161,12 @@ const NotificationPanel = ({ onClose }) => {
           {statusMsg && (
             <p className={`notif_status_msg ${isBlocked ? "notif_status_warn" : "notif_status_info"}`}>
               {tl(statusMsg)}
+            </p>
+          )}
+
+          {isUnsupported && (
+            <p className="notif_status_msg notif_status_info">
+              {tl("This browser can't show push notifications. You can still read your notifications from the bell on your dashboard.")}
             </p>
           )}
 

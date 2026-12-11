@@ -7,6 +7,7 @@ import html2canvas from "html2canvas";
 import { captureScale, savePdf } from "../../../../utils/pdfExport";
 import PdfReadyBar from "../../../../components/PdfReadyBar/PdfReadyBar";
 import jsPDF from "jspdf";
+import InvoicePoweredBy from "../../../../components/InvoicePoweredBy";
 import { createRoot } from "react-dom/client";
 import Button from "../../../../components/button/Button";
 import { MoneyAmount } from "../../../../components/MoneyAmount/MoneyAmount";
@@ -641,6 +642,7 @@ const Invoice = () => {
             </div>
           )}
         </div>
+        <InvoicePoweredBy />
       </div>
     );
   };
@@ -799,11 +801,14 @@ const Invoice = () => {
         });
 
         const imgProperties = pdf.getImageProperties(imgData);
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight =
-          (imgProperties.height * pdfWidth) / imgProperties.width;
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        // a long invoice is made smaller to fit the page, so its bottom is never cut off
+        const ratio = Math.min(pageWidth / imgProperties.width, pageHeight / imgProperties.height);
+        const pdfWidth = imgProperties.width * ratio;
+        const pdfHeight = imgProperties.height * ratio;
 
-        pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
+        pdf.addImage(imgData, "JPEG", (pageWidth - pdfWidth) / 2, 0, pdfWidth, pdfHeight);
         // Downloads on computers and Android; Share sheet (or a button to tap) on iPhone
         const ready = await savePdf(pdf, `invoice-${invoice.invoiceNumber}.pdf`);
         if (ready) {

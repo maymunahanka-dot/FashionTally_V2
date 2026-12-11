@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Sparkles, Download, FileText, Image as ImageIcon, Info, Printer, QrCode, Smartphone, Tag, X } from "lucide-react";
 import { LABEL_LAYOUTS, barcodeOk, buildLabelsDocument, downloadLabelsImage, downloadLabelsPdf, normalizeCode, printLabels, saveNewItemCode } from "../../utils/itemCodes";
+import { loadBrandLogo } from "../../utils/labelLogo";
+import { getEffectiveUserEmail } from "../../utils/teamUtils";
+import NewAuthContext from "../../contexts/NewAuthContext";
 import { tl } from "../../i18n";
 import "./PrintLabelsModal.css";
 
@@ -52,6 +55,7 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
   const [printer, setPrinter] = useState(saved.printer in PRINTERS ? saved.printer : "normal");
   const [size, setSize] = useState(saved.size in LABEL_LAYOUTS ? saved.size : "a4_24");
   const [type, setType] = useState(saved.type === "barcode" ? "barcode" : "qr");
+  const [showLogo, setShowLogo] = useState(saved.showLogo ?? true);
   const [showName, setShowName] = useState(saved.showName ?? true);
   const [showPrice, setShowPrice] = useState(saved.showPrice ?? true);
   const [showCode, setShowCode] = useState(saved.showCode ?? true);
@@ -59,6 +63,20 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
   const [copies, setCopies] = useState(1); // one item
   const [perItem, setPerItem] = useState({}); // many items: key -> number of labels
   const [allCount, setAllCount] = useState(1);
+
+  // the brand logo, made ready to draw (null = still loading)
+  const { user } = useContext(NewAuthContext) ?? {};
+  const [logo, setLogo] = useState(null);
+  useEffect(() => {
+    if (!open) return;
+    const email = getEffectiveUserEmail(user);
+    let alive = true;
+    (email ? loadBrandLogo(email) : Promise.resolve({ url: "", data: null })).then((l) => alive && setLogo(l));
+    return () => {
+      alive = false;
+    };
+  }, [open, user]);
+  const logoLoading = showLogo && !logo; // holds the buttons so no label goes out without it
 
   // close and start fresh next time
   const close = () => {
@@ -88,12 +106,12 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
   const noCode = entries.filter((e) => !normalizeCode(e.item?.barcode)).length;
   const badBarcode = type === "barcode" ? entries.filter((e) => normalizeCode(e.item?.barcode) && !barcodeOk(e.item.barcode)).length : 0;
   const total = usable.reduce((n, e) => n + (Number(e.copies) || 1), 0);
-  const options = { layout, type, showName, showPrice, showCode, showSku };
+  const options = { layout, type, showName, showPrice, showCode, showSku, logo: (showLogo && logo?.data) || "" };
 
   // remember the choices for next time
   useEffect(() => {
-    localStorage.setItem(PREFS_KEY, JSON.stringify({ printer, size: layout, type, showName, showPrice, showCode, showSku }));
-  }, [printer, layout, type, showName, showPrice, showCode, showSku]);
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ printer, size: layout, type, showLogo, showName, showPrice, showCode, showSku }));
+  }, [printer, layout, type, showLogo, showName, showPrice, showCode, showSku]);
 
   // live preview of the first label, drawn exactly like the print
   const first = usable[0]?.item;
@@ -148,7 +166,7 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
 
   // mode: "print" (printer screen), "pdf" (one PDF file) or "image" (one picture with all labels)
   const run = async (mode = "print") => {
-    if (!usable.length || working) return;
+    if (!usable.length || working || logoLoading) return;
     setDlMenu(false);
     setWorking(mode);
     setError("");
@@ -249,11 +267,19 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
           <section>
             <h3>{tl("3. Show on the label")}</h3>
             <div className="plm-checks">
+              <label><input type="checkbox" checked={showLogo} onChange={(e) => setShowLogo(e.target.checked)} /> {tl("Brand logo")}</label>
               <label><input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} /> {tl("Item name")}</label>
               <label><input type="checkbox" checked={showPrice} onChange={(e) => setShowPrice(e.target.checked)} /> {tl("Price")}</label>
               <label><input type="checkbox" checked={showCode} onChange={(e) => setShowCode(e.target.checked)} /> {tl("Code number")}</label>
               <label><input type="checkbox" checked={showSku} onChange={(e) => setShowSku(e.target.checked)} /> {tl("SKU")}</label>
             </div>
+            {showLogo && logo && !logo.data && (
+              <p className="plm-logo-note">
+                {logo.url
+                  ? tl("Your logo could not be loaded. Labels will print without it.")
+                  : tl("Add your logo in Brand settings to show it on labels.")}
+              </p>
+            )}
             {single ? (
               <label className="plm-field plm-copies">
                 <span>{tl("Number of labels")}</span>
@@ -388,7 +414,7 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
             <button
               type="button"
               className={`plm-btn ${printer === "app" ? "primary" : ""}`}
-              disabled={!usable.length || !!working}
+              disabled={!usable.length || !!working || logoLoading}
               aria-haspopup="menu"
               aria-expanded={dlMenu}
               onClick={() => setDlMenu((v) => !v)}
@@ -420,7 +446,7 @@ export default function PrintLabelsModal({ open, onClose, entries: rawEntries = 
             )}
           </div>
           {printer !== "app" && (
-            <button type="button" className="plm-btn primary" disabled={!usable.length || !!working} onClick={() => run("print")}>
+            <button type="button" className="plm-btn primary" disabled={!usable.length || !!working || logoLoading} onClick={() => run("print")}>
               <Printer size={16} />
               {working === "print" ? tl("Preparing…") : tl("Print")}
             </button>
