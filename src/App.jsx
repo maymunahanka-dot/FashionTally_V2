@@ -9,6 +9,7 @@ import Contact from "./pages/Contact/Contact";
 import PrivacyPolicy from "./pages/PrivacyPolicy/PrivacyPolicy";
 import TermsOfService from "./pages/TermsOfService/TermsOfService";
 import CookiePolicy from "./pages/CookiePolicy/CookiePolicy";
+import DeleteAccount from "./pages/DeleteAccount/DeleteAccount";
 import NewSignup from "./pages/NewSignup/NewSignup";
 import NewLogin from "./pages/NewLogin/NewLogin";
 import ForgotPassword from "./pages/ForgotPassword/ForgotPassword";
@@ -60,6 +61,7 @@ function App() {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms-of-service" element={<TermsOfService />} />
       <Route path="/cookie-policy" element={<CookiePolicy />} />
+      <Route path="/delete-account" element={<DeleteAccount />} />
       <Route path="/schedule-demo" element={<ScheduleDemo />} />
       {/* FASHION REFAB (paused): uncomment to turn it back on
       Fashion Refab (leftover fabric marketplace); /scraps was its first address
