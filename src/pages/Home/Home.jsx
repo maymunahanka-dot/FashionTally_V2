@@ -29,6 +29,7 @@ import {
   Scissors,
   Search,
   ShoppingBag,
+  Sparkles,
   TrendingUp,
   Users,
   Wallet,
@@ -465,6 +466,22 @@ function WebDashboardMock() {
   );
 }
 
+/** FashionTally AI answering a question, shown on the hero picture (example numbers) */
+function AiChatMock() {
+  return (
+    <div className="lx-aichat" aria-hidden="true">
+      <div className="lx-aichat-head">
+        <span>
+          <Sparkles size={14} />
+        </span>
+        <b>FashionTally AI</b>
+      </div>
+      <p className="lx-aichat-you">{tl("Who still owes me money?")}</p>
+      <p className="lx-aichat-ai">{tl("3 clients owe you ₦185,000.")}</p>
+    </div>
+  );
+}
+
 function PhoneMock() {
   const { t: tx } = useTranslation();
   return (
@@ -627,8 +644,8 @@ const Home = () => {
             <ArrowRight size={14} className="lx-hero-promo-arrow" />
           </button>
         </div>
-        <p className="lx-eyebrow lx-fade" style={{ animationDelay: "0.1s" }}>
-          {tx("auto.fashionBusinessManagement_3197")}
+        <p className="lx-hero-ai lx-fade" style={{ animationDelay: "0.1s" }}>
+          <Sparkles size={14} aria-hidden="true" /> {tl("Now with FashionTally AI")}
         </p>
         <IntroTitle
           className="lx-hero-title lx-hero-title-long"
@@ -663,6 +680,7 @@ const Home = () => {
             <WebDashboardMock />
           </div>
           <PhoneMock />
+          <AiChatMock />
         </div>
       </section>
 
