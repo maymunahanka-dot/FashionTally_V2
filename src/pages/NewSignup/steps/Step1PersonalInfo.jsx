@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
@@ -7,6 +7,7 @@ import Input from "../../../components/Input";
 import Button from "../../../components/button/Button";
 import OTPVerificationModal from "../../../components/OTPVerificationModal/OTPVerificationModal";
 import ReferralCodeField from "./ReferralCodeField";
+import HumanCheck from "../../../components/HumanCheck/HumanCheck";
 import toast from "react-hot-toast";
 
 import { useTranslation } from "react-i18next";
@@ -80,9 +81,19 @@ const Step1PersonalInfo = ({
   };
 
   // The backend emails the code and checks it; the code never comes back to the browser.
-  const sendOTP = () => postAuth("send-email-otp", { email: formData.email, flow: "server" });
+  // Each send carries a fresh "verify you are human" token (Turnstile).
+  const humanCheck = useRef(null);
+  const [isHuman, setIsHuman] = useState(false);
+  const sendOTP = async () => {
+    const turnstileToken = await humanCheck.current?.getToken();
+    return postAuth("send-email-otp", { email: formData.email, flow: "server", turnstileToken: turnstileToken || undefined });
+  };
 
   const handleNext = async () => {
+    if (!isHuman) {
+      toast.error(tl("Please confirm you are human and try again."));
+      return;
+    }
     if (validateStep1()) {
       setShowOTPModal(true);
       setIsSendingOTP(true);
@@ -118,7 +129,7 @@ const Step1PersonalInfo = ({
   };
 
   // Check if all required fields are filled
-  const isFormValid = !!(formData.name && formData.email && formData.phone);
+  const isFormValid = !!(formData.name && formData.email && formData.phone) && isHuman;
 
   return (
     <>
@@ -190,6 +201,8 @@ const Step1PersonalInfo = ({
 
         {/* Refer & Earn: optional, filled in automatically from a ?ref= link */}
         <ReferralCodeField value={formData.referralCode || ""} onChange={(v) => onInputChange("referralCode", v)} />
+
+        <HumanCheck checkRef={humanCheck} onReadyChange={setIsHuman} />
 
         <div className="n_s_u_s-s-submitbutton">
           <Button

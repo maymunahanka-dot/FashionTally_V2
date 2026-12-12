@@ -344,12 +344,12 @@ export const NewAuthProvider = ({ children }) => {
   };
 
   // ── Forgot password ──────────────────────────────────────────
-  const resetPassword = async (email) => {
+  const resetPassword = async (email, turnstileToken) => {
     try {
       const res  = await fetch(`${import.meta.env.VITE_BACKEND_URL}/api/auth/forgot-password`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ email: email.trim().toLowerCase() }),
+        body:    JSON.stringify({ email: email.trim().toLowerCase(), turnstileToken: turnstileToken || undefined }),
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.error || "Failed to send reset email");

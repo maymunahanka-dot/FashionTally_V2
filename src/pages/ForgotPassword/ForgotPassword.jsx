@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useNewAuth } from "../../contexts/NewAuthContext";
 import Input from "../../components/Input";
 import Button from "../../components/button/Button";
+import HumanCheck from "../../components/HumanCheck/HumanCheck";
 import logo from "../../assets/Image/logo.png";
 import "./ForgotPassword.css";
 
@@ -18,6 +19,8 @@ const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
+  const humanCheck = useRef(null);
+  const [isHuman, setIsHuman] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,10 +36,16 @@ const ForgotPassword = () => {
       return;
     }
 
+    if (!isHuman) {
+      setError(tl("Please confirm you are human and try again."));
+      return;
+    }
+
     setLoading(true);
     setError("");
 
-    const result = await resetPassword(email);
+    const turnstileToken = await humanCheck.current?.getToken();
+    const result = await resetPassword(email, turnstileToken);
 
     if (result.success) {
       setSuccess(true);
@@ -161,14 +170,16 @@ const ForgotPassword = () => {
               active={!!email}
             />
 
+            <HumanCheck checkRef={humanCheck} onReadyChange={setIsHuman} />
+
             <div className="forgot-password-submit-button">
               <Button
                 type="submit"
                 variant="primary"
                 fullWidth
                 loading={loading}
-                disabled={!email}
-                className={email ? "" : "forgot-password-btn-inactive"}
+                disabled={!email || !isHuman}
+                className={email && isHuman ? "" : "forgot-password-btn-inactive"}
               >
                 {tx("auto.sendResetLink_987b")}
               </Button>
