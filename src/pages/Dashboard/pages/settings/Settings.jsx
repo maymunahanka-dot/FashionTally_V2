@@ -43,7 +43,7 @@ const Settings = () => {
   const subscription = useSubscription();
   const [, setActiveSection] = useState(null);
   const [showProfilePanel, setShowProfilePanel] = useState(false);
-  const [showBrandPanel, setShowBrandPanel] = useState(false);
+  const [brandClicked, setShowBrandPanel] = useState(false);
   const [showNotificationPanel, setShowNotificationPanel] = useState(false);
   const [showAppearancePanel, setShowAppearancePanel] = useState(false);
   const [showSecurityPanel, setShowSecurityPanel] = useState(false);
@@ -54,6 +54,8 @@ const Settings = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [referralClicked, setShowReferralPanel] = useState(false);
   const showReferralPanel = referralClicked || searchParams.get("panel") === "referral";
+  // The brand panel also opens from /dashboard/settings?panel=brand (the "Set up your brand" popup)
+  const showBrandPanel = brandClicked || searchParams.get("panel") === "brand";
   const handleCloseReferral = () => {
     setShowReferralPanel(false);
     if (searchParams.get("panel")) setSearchParams({}, { replace: true });
@@ -79,6 +81,7 @@ const Settings = () => {
 
   const handleCloseBrand = () => {
     setShowBrandPanel(false);
+    if (searchParams.get("panel")) setSearchParams({}, { replace: true });
   };
 
   const handleNotificationClick = () => {

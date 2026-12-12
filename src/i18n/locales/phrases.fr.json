@@ -1544,5 +1544,14 @@
   "Loading...": "Chargement...",
   "Loading clients...": "Chargement des clients...",
   "No clients yet. Add one in Clients, or type the details below.": "Aucun client pour l'instant. Ajoutez-en un dans Clients, ou saisissez les informations ci-dessous.",
-  "Search clients by name or phone": "Rechercher un client par nom ou téléphone"
+  "Search clients by name or phone": "Rechercher un client par nom ou téléphone",
+  "Welcome": "Bienvenue",
+  "Set up your brand": "Configurez votre marque",
+  "Add your logo, colours and bank details so every invoice, receipt and label looks like your business.": "Ajoutez votre logo, vos couleurs et vos coordonnées bancaires pour que chaque facture, reçu et étiquette reflète votre entreprise.",
+  "Logo": "Logo",
+  "Brand colours": "Couleurs de la marque",
+  "Bank details": "Coordonnées bancaires",
+  "Set up my brand": "Configurer ma marque",
+  "Maybe later": "Plus tard",
+  "Close": "Fermer"
 }

@@ -18,6 +18,7 @@ import Settings from "./pages/settings/Settings";
 // import MyScraps from "./pages/scraps/MyScraps";
 import TicketingWidget from "../../components/TicketingWidget/TicketingWidget";
 import AiAssistant from "../../components/AiAssistant/AiAssistant";
+import BrandSetupPrompt from "../../components/BrandSetupPrompt/BrandSetupPrompt";
 import { useNotificationSetup } from "../../hooks/useNotificationSetup";
 import "./Dashboard.css";
 
@@ -154,6 +155,7 @@ export const Dashboard = () => {
       </main>
       <TicketingWidget />
       <AiAssistant />
+      <BrandSetupPrompt />
     </div>
   );
 };
