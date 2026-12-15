@@ -106,6 +106,53 @@ const readCookie = (name) => {
   }
 };
 
+// Same id as index.html's fbq('init', …)
+const PIXEL_ID = "28665520126460459";
+
+// Same country codes and phone format as the backend (services/metaCapi.js), so both match
+const COUNTRY_CODES = { nigeria: "ng", ghana: "gh", kenya: "ke", "south africa": "za", "united kingdom": "gb", "united states": "us", cameroon: "cm", "côte d'ivoire": "ci", "cote d'ivoire": "ci", senegal: "sn", benin: "bj", togo: "tg", rwanda: "rw", uganda: "ug", tanzania: "tz" };
+const clean = (v) => String(v ?? "").trim().toLowerCase();
+const normPhone = (phone, country) => {
+  let d = String(phone || "").replace(/\D/g, "");
+  if (!d) return "";
+  const nigeria = !country || /nigeria/i.test(country);
+  if (nigeria && d.startsWith("0") && d.length === 11) d = `234${d.slice(1)}`;
+  return d;
+};
+
+let matchedKey = "";
+/**
+ * Manual advanced matching: tell the Pixel who the logged-in user is, so Meta can match
+ * website events to the person who saw the ad. The Pixel hashes these itself before sending.
+ * Called whenever the logged-in user changes.
+ */
+export function setMetaUser(user) {
+  try {
+    if (typeof window.fbq !== "function" || !user) return;
+    const data = {};
+    const em = clean(user.email);
+    if (em) data.em = em;
+    const ph = normPhone(user.phone || user.phoneNumber, user.country);
+    if (ph) data.ph = ph;
+    const [fn, ...rest] = clean(user.name).split(/\s+/).filter(Boolean);
+    if (fn) data.fn = fn;
+    if (rest.length) data.ln = rest[rest.length - 1];
+    const st = clean(user.state).replace(/[^a-z]/g, "");
+    if (st) data.st = st;
+    const country = COUNTRY_CODES[clean(user.country)];
+    if (country) data.country = country;
+    const id = String(user._id || user.uid || user.id || "");
+    if (id) data.external_id = id;
+    if (!Object.keys(data).length) return;
+    const key = JSON.stringify(data);
+    if (key === matchedKey) return; // already told the Pixel
+    matchedKey = key;
+    window.fbq("init", PIXEL_ID, data);
+  } catch {
+    // tracking must never affect the app
+  }
+}
+
 /** Meta's click ids (from the ad click) to send with sign-up, so server events can be matched */
 export function metaClickIds() {
   let fbc = readCookie("_fbc");

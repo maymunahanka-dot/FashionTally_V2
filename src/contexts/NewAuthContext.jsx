@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { metaClickIds, trackSignup } from "../utils/metaPixel";
+import { metaClickIds, setMetaUser, trackSignup } from "../utils/metaPixel";
 import { getDeviceId, getStoredReferral } from "../utils/referral";
 import { useGoogleLogin } from "@react-oauth/google";
 import toast, { Toaster } from "react-hot-toast";
@@ -123,6 +123,11 @@ export const NewAuthProvider = ({ children }) => {
     };
   }, [isAuthenticated, user]);
 
+  // Meta Pixel: tell it who is logged in (advanced matching), before any event is sent
+  useEffect(() => {
+    if (user) setMetaUser(user);
+  }, [user]);
+
   // ── Restore session and check token expiry once on page load ─
   useEffect(() => {
     const storedUser  = localStorage.getItem("newAuthUser");
@@ -154,6 +159,7 @@ export const NewAuthProvider = ({ children }) => {
     const language = applyAccountLanguage(userData?.language);
     if (language && userData) userData = { ...userData, language };
     localStorage.setItem("newAuthUser", JSON.stringify(userData));
+    setMetaUser(userData); // right away, so the sign-up events that follow carry it
     setUser(userData);
     setIsAuthenticated(true);
   };
