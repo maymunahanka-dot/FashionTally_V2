@@ -1,13 +1,26 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ImageIcon, Palette, Landmark, Sparkles, X } from "lucide-react";
 import { useNewAuth } from "../../contexts/NewAuthContext";
 import { useTheme } from "../../contexts/ThemeContext";
 import { tl } from "../../i18n";
 import "./BrandSetupPrompt.css";
 
-/** Set after a brand-new Google sign-up; the popup shows once on the dashboard */
-export const BRAND_PROMPT_KEY = "ft_brand_setup_prompt";
+/**
+ * Shown while the account has no brand set up (no brand name saved).
+ * It shows once per browser tab session: again after a new login, or after
+ * the tab was closed and the site opened again (sessionStorage is per tab).
+ */
+export const BRAND_PROMPT_SEEN_KEY = "ft_brand_prompt_seen";
+const API = import.meta.env.VITE_BACKEND_URL;
+
+const seenThisSession = () => {
+  try {
+    return sessionStorage.getItem(BRAND_PROMPT_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 const initialsOf = (name) =>
   String(name || "")
@@ -21,17 +34,38 @@ const BrandSetupPrompt = () => {
   const { user } = useNewAuth();
   const { actualTheme } = useTheme();
   const navigate = useNavigate();
-  const [open, setOpen] = useState(() => {
-    try {
-      return localStorage.getItem(BRAND_PROMPT_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+
+  // Team members can't change the owner's brand, so only the owner is asked
+  const isTeamMember = Boolean(user?.isAdmin && user?.invitedBy);
+  const onBrandPanel = new URLSearchParams(location.search).get("panel") === "brand";
+
+  useEffect(() => {
+    if (!user?.email || isTeamMember || seenThisSession()) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `${API}/api/brand-setting/get-by-email/${encodeURIComponent(user.email)}`
+        );
+        const data = await res.json().catch(() => ({}));
+        // Only a clear answer counts: server errors don't pop the box up
+        if (!res.ok && res.status !== 404) return;
+        const hasBrand = Boolean(data?.success && String(data?.data?.businessName || "").trim());
+        if (!cancelled && !hasBrand && !seenThisSession()) setOpen(true);
+      } catch {
+        /* offline: try again next session */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.email, isTeamMember]);
 
   const close = () => {
     try {
-      localStorage.removeItem(BRAND_PROMPT_KEY);
+      sessionStorage.setItem(BRAND_PROMPT_SEEN_KEY, "1");
     } catch {
       /* private mode */
     }
@@ -50,7 +84,7 @@ const BrandSetupPrompt = () => {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!open) return null;
+  if (!open || onBrandPanel) return null;
 
   const name = user?.businessName || user?.name || "";
   const firstName = String(user?.name || "").trim().split(" ")[0];
@@ -113,10 +147,10 @@ const BrandSetupPrompt = () => {
 
           <button className="bsp-primary" onClick={setUpBrand} autoFocus>
             <Sparkles size={16} />
-            {tl("Set up my brand")}
+            <span className="bsp-roll" data-text={tl("Set up my brand")}>{tl("Set up my brand")}</span>
           </button>
           <button className="bsp-later" onClick={close}>
-            {tl("Maybe later")}
+            <span className="bsp-roll" data-text={tl("Maybe later")}>{tl("Maybe later")}</span>
           </button>
         </div>
       </div>

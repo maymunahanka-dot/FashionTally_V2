@@ -147,6 +147,8 @@ export const NewAuthProvider = ({ children }) => {
   // ── Shared helper: persist session ──────────────────────────
   const persistSession = (token, userData) => {
     localStorage.setItem("authToken", token);
+    // A fresh login asks again about the brand if it still isn't set up
+    try { sessionStorage.removeItem("ft_brand_prompt_seen"); } catch { /* private mode */ }
     // Language picked on the login/sign-up page wins (and is saved to the account);
     // otherwise the account's language, so it follows the user to every device
     const language = applyAccountLanguage(userData?.language);
@@ -292,10 +294,6 @@ export const NewAuthProvider = ({ children }) => {
         persistSession(data.token, data.user);
         // Meta Pixel: a brand-new Google account = registration + trial start
         if (data.isNewUser) trackSignup(data.meta);
-        // A brand-new Google account sees the "Set up your brand" popup on the dashboard
-        if (data.isNewUser) {
-          try { localStorage.setItem("ft_brand_setup_prompt", "1"); } catch { /* private mode */ }
-        }
 
         const name = data.user?.name || "";
         toast.success(tx("tpl.welcome_a402", { v0: name, v1: data.isNewUser ? tx("auto.yourFreeTrialHasStarted_2f19") : "" }));
