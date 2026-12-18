@@ -53,10 +53,6 @@ import photoMeasuring from "../../assets/Image/hero/designer-measuring.jpg";
 import photoPrintDress from "../../assets/Image/hero/model-print-dress.jpg";
 import photoJacket from "../../assets/Image/hero/tailored-jacket.jpg";
 import { SUBSCRIPTION_PRICING } from "../../config/subscriptionPricing.js";
-import ummaImage from "../../assets/Image/umma_baffa.jpeg";
-import fatiimahImage from "../../assets/Image/fatiimah-clothing.jpeg";
-import muniraImage from "../../assets/Image/munira-nuhu.jpg";
-import khadijahImage from "../../assets/Image/Khadijah-Labaran.png";
 
 import { useTranslation } from "react-i18next";
 import { t as tx } from "../../i18n";
@@ -150,14 +146,20 @@ const FLOWS = [
 ];
 
 
+/** Reviews from designers. Each shows the first letter of the name instead of a photo. */
 const TESTIMONIALS = [
+  {
+    name: "Maryam Masud Mahmud",
+    business: "MAHAFS Fashion World",
+    headline: "No more stress over my numbers.",
+    quote: "It has saved me the stress of calculating my revenue and keeping records of sales and inventory.",
+  },
   {
     name: "Fatiimah",
     business: "Fatiimah Clothing",
     headline: "Managing my records is so much easier.",
     quote:
       "Being one of the few designers chosen to test Fashion Tally before launch has been such a smooth experience. It has made managing my fashion records so much easier and more organised.",
-    image: fatiimahImage,
   },
   {
     name: "Umma Baffa",
@@ -165,7 +167,6 @@ const TESTIMONIALS = [
     headline: "A smoother way to run a fashion business.",
     quote:
       "Fashion Tally has opened my eyes to how much smoother fashion business operations can be. It helps me stay organised, track my workflow and manage things I used to do manually.",
-    image: ummaImage,
   },
   {
     name: "Munira Nuhu",
@@ -173,7 +174,6 @@ const TESTIMONIALS = [
     headline: "Everything in one place.",
     quote:
       "Fashion Tally has made it so much easier for me to stay organised, manage my client orders, and keep detailed records of all my business activities in one place.",
-    image: muniraImage,
   },
   {
     name: "Khadijah Labaran",
@@ -181,11 +181,13 @@ const TESTIMONIALS = [
     headline: "Impressive and promising.",
     quote:
       "I really appreciate the opportunity to test it, and from what I've seen so far, it is impressive and promising. I'm excited to see how it grows.",
-    image: khadijahImage,
   },
 ];
 
 /** FAQ (the original Contact page questions). "All" shows every question; the rest are the categories. */
+/** The first letter of a name, for the round letter that stands in for a photo. */
+const initialOf = (name) => String(name || "").trim().charAt(0).toUpperCase();
+
 const FAQ_ITEMS = [
   {
     category: "Getting Started",
@@ -961,8 +963,8 @@ const Home = () => {
             </div>
           </div>
           <div className="lx-story" data-reveal>
-            <div className="lx-story-photo" key={`p-${story}`}>
-              <img src={current.image} alt={current.name} loading="lazy" />
+            <div className="lx-story-photo lx-initial" key={`p-${story}`} aria-hidden="true">
+              {initialOf(current.name)}
             </div>
             <div className="lx-story-copy" key={`c-${story}`}>
               <p className="lx-tag lx-tag-muted">{current.headline.toUpperCase()}</p>
@@ -997,7 +999,7 @@ const Home = () => {
                   </div>
                   <blockquote>“{tl(t.quote)}”</blockquote>
                   <figcaption>
-                    <img src={t.image} alt="" loading="lazy" />
+                    <i className="lx-initial lx-initial-sm" aria-hidden="true">{initialOf(t.name)}</i>
                     <span>
                       <b>{tl(t.name)}</b>
                       <small>{tl(t.business)}</small>
